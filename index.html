@@ -36,18 +36,40 @@
         </div>
 
         <!-- SIGN UP SECTION -->
-        <div id="signupSection">
+        <div id="signupSection" style="display: none;">
             <h2>Request Access</h2>
-            <input type="text" id="signupName" placeholder="Full Name (e.g. John Doe)" required>
+            <input type="text" id="signupName" placeholder="Full Name (Last Name, First Name)" required>
             <input type="email" id="signupEmail" placeholder="Email Address" required>
             <input type="password" id="signupPassword" placeholder="Create Password" required>
-            
-            <!-- Adjust these class values to match your exact Firestore structure -->
-            <select id="signupClass">
-                <option value="" disabled selected>Select Your Class</option>
-                <option value="class_1A">Class 1A</option>
-                <option value="class_1B">Class 1B</option>
-            </select>
+
+            <!-- Role Selection (Wrapped in a container so we can hide it for class creators) -->
+            <div id="roleContainer">
+                <select id="signupRole" required>
+                    <option value="" disabled selected>Select Your Role</option>
+                    <option value="student">Student</option>
+                    <option value="treasurer">Treasurer</option>
+                    <option value="auditor">Auditor</option>
+                </select>
+            </div>
+
+            <!-- Class Selection / Creation Toggle -->
+            <div style="margin: 10px 0;">
+                <label>
+                    <input type="checkbox" id="toggleCreateClass"> I want to create a new class instead
+                </label>
+            </div>
+
+            <!-- Existing Class Dropdown (Hidden if creating a class) -->
+            <div id="existingClassContainer">
+                <select id="signupClass">
+                    <option value="" disabled selected>Select Your Class</option>
+                </select>
+            </div>
+
+            <!-- New Class Input (Hidden by default) -->
+            <div id="newClassContainer" style="display: none;">
+                <input type="text" id="newClassName" placeholder="Enter New Class Name (e.g., ABM 12-A)">
+            </div>
 
             <button id="signupBtn">Submit Request</button>
             <div id="signupMessage" class="error"></div>
@@ -60,10 +82,8 @@
     <!-- Firebase SDKs (Modular v12.18.0) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-        // Added createUserWithEmailAndPassword and signOut
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-        // Added setDoc
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, setDoc, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAQ9fAP2-LVfbg7k32_furBaiMTCRXNG5I",
@@ -79,11 +99,38 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Function to fetch classes from Firestore and populate the dropdown
+        async function loadClasses() {
+            const classDropdown = document.getElementById("signupClass"); 
+            try {
+                const querySnapshot = await getDocs(collection(db, "classes"));
+                querySnapshot.forEach((doc) => {
+                    const option = document.createElement("option");
+                    option.value = doc.id; 
+                    option.text = doc.id;  
+                    classDropdown.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Error fetching classes: ", error);
+            }
+        }
+
+        loadClasses();
+
         // UI Toggles
         document.getElementById('showSignup').addEventListener('click', () => {
             document.getElementById('loginSection').style.display = 'none';
             document.getElementById('signupSection').style.display = 'block';
             document.getElementById('loginMessage').style.display = 'none';
+        });
+
+        // Toggle between existing class dropdown/roles and new class input
+        document.getElementById('toggleCreateClass').addEventListener('change', (e) => {
+            const isCreating = e.target.checked;
+            document.getElementById('existingClassContainer').style.display = isCreating ? 'none' : 'block';
+            document.getElementById('newClassContainer').style.display = isCreating ? 'block' : 'none';
+            // Hide the role dropdown if creating a class, because they will automatically be admin
+            document.getElementById('roleContainer').style.display = isCreating ? 'none' : 'block';
         });
 
         document.getElementById('showLogin').addEventListener('click', () => {
@@ -105,10 +152,19 @@
             const name = document.getElementById('signupName').value.trim();
             const email = document.getElementById('signupEmail').value.trim();
             const password = document.getElementById('signupPassword').value;
-            const requestedClass = document.getElementById('signupClass').value;
+            const role = document.getElementById('signupRole').value;
+            const isCreatingClass = document.getElementById('toggleCreateClass').checked;
             const btn = document.getElementById('signupBtn');
+            
+            let targetClass = "";
+            if (isCreatingClass) {
+                targetClass = document.getElementById('newClassName').value.trim();
+            } else {
+                targetClass = document.getElementById('signupClass').value;
+            }
 
-            if (!name || !email || !password || !requestedClass) {
+            // Validation: Make sure role is selected ONLY if they are joining an existing class
+            if (!name || !email || !password || !targetClass || (!isCreatingClass && !role)) {
                 showMessage('signupMessage', 'Please fill out all fields.', 'red');
                 return;
             }
@@ -121,29 +177,61 @@
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
 
-                // 2. Submit the pending request to Firestore
-                await setDoc(doc(db, "signupRequests", user.uid), {
-                    name: name,
-                    email: email,
-                    requestedClass: requestedClass,
-                    status: "pending",
-                    submittedAt: new Date().toISOString()
-                });
+                if (isCreatingClass) {
+                    // 2a. If creating a class, automatically register it and make them Admin
+                    await setDoc(doc(db, "classes", targetClass), { 
+                        name: targetClass, 
+                        createdBy: user.uid 
+                    });
+                    
+                    await setDoc(doc(db, "users", user.uid), {
+                        name: name,
+                        email: email,
+                        role: "admin",       // Automatically assigned!
+                        classId: targetClass,
+                        approved: true       // Auto-approved!
+                    });
 
-                showMessage('signupMessage', 'Request submitted! Returning to login...', 'green');
-                
-                // 3. Sign them out immediately so they can't access data
-                await signOut(auth);
+                    showMessage('signupMessage', 'Class created! Redirecting to dashboard...', 'green');
+                    
+                    // Set session variables and log them straight in
+                    sessionStorage.setItem("userRole", "admin");
+                    sessionStorage.setItem("userClass", targetClass);
+                    sessionStorage.setItem("userName", name);
+                    setTimeout(() => window.location.href = "dashboard.html", 1500);
 
-                // 4. Send them back to the login screen after a brief pause
-                setTimeout(() => {
-                    document.getElementById('showLogin').click();
-                    document.getElementById('signupName').value = '';
-                    document.getElementById('signupEmail').value = '';
-                    document.getElementById('signupPassword').value = '';
-                    document.getElementById('signupClass').value = '';
-                    showMessage('loginMessage', 'Account created. Waiting for Treasurer/Auditor approval.', '#f39c12');
-                }, 2000);
+                } else {
+                    // 2b. Submit pending request to Firestore for an existing class
+                    await setDoc(doc(db, "signupRequests", user.uid), {
+                        name: name,
+                        email: email,
+                        role: role,
+                        requestedClass: targetClass,
+                        status: "pending",
+                        submittedAt: new Date().toISOString()
+                    });
+
+                    showMessage('signupMessage', 'Request submitted! Returning to login...', 'green');
+                    
+                    // Sign them out immediately so they can't access data
+                    await signOut(auth);
+
+                    // Send them back to the login screen after a brief pause
+                    setTimeout(() => {
+                        document.getElementById('showLogin').click();
+                        document.getElementById('signupName').value = '';
+                        document.getElementById('signupEmail').value = '';
+                        document.getElementById('signupPassword').value = '';
+                        document.getElementById('signupRole').value = '';
+                        document.getElementById('signupClass').value = '';
+                        document.getElementById('newClassName').value = '';
+                        document.getElementById('toggleCreateClass').checked = false;
+                        document.getElementById('existingClassContainer').style.display = 'block';
+                        document.getElementById('roleContainer').style.display = 'block';
+                        document.getElementById('newClassContainer').style.display = 'none';
+                        showMessage('loginMessage', 'Account created. Waiting for Class Admin approval.', '#f39c12');
+                    }, 2000);
+                }
 
             } catch (error) {
                 console.error(error);
@@ -175,12 +263,11 @@
                     if (userData.approved) {
                         sessionStorage.setItem("userRole", userData.role);
                         sessionStorage.setItem("userClass", userData.classId);
-                        sessionStorage.setItem("studentId", userData.studentId);
+                        sessionStorage.setItem("studentId", userData.studentId || "");
                         sessionStorage.setItem("userName", userData.name);
                         
                         window.location.href = "dashboard.html"; 
                     } else {
-                        // Fallback just in case they are in 'users' but marked false
                         showMessage('loginMessage', 'Your account is currently disabled or pending.', 'red');
                         await signOut(auth);
                     }
@@ -191,7 +278,7 @@
                     if (requestDoc.exists()) {
                         const requestData = requestDoc.data();
                         if (requestData.status === "pending") {
-                            showMessage('loginMessage', 'Your account is still waiting for Treasurer/Auditor approval.', '#f39c12'); // Orange for pending
+                            showMessage('loginMessage', 'Your account is still waiting for Admin approval.', '#f39c12');
                         } else {
                             showMessage('loginMessage', `Request status: ${requestData.status}`, 'red');
                         }
@@ -199,7 +286,6 @@
                         showMessage('loginMessage', 'User profile not found. Please sign up first.', 'red');
                     }
                     
-                    // Keep unapproved users signed out locally to protect routes
                     await signOut(auth);
                 }
             } catch (error) {

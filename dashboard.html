@@ -78,6 +78,7 @@
         .amount-positive { color: #27ae60; font-weight: bold; }
         .amount-negative { color: #e74c3c; font-weight: bold; }
         .badge { display: inline-block; padding: 3px 7px; border-radius: 10px; font-size: 11px; background: #eee; }
+        .badge-role { background-color: #3498db; color: white; font-weight: bold; padding: 4px 8px; border-radius: 12px; }
 
         .file-label { display: block; font-size: 13px; font-weight: bold; color: #444; margin: 12px 0 6px; }
         .file-label input[type="file"] { display: block; margin-top: 7px; width: 100%; }
@@ -108,6 +109,8 @@
         <button class="nav-btn" id="nav-approvals">Approvals</button>
         
         <button id="logoutBtn" class="logout-btn">Log Out</button>
+        <!-- NEW DELETE CLASS BUTTON (Hidden by default) -->
+        <button id="deleteClassBtn" class="logout-btn" style="background-color: #8b0000; margin-top: 10px; display: none;">Delete Class</button>
     </div>
 
     <div class="main-content">
@@ -163,7 +166,7 @@
                         <h2 id="myPersonalBalance" class="amount-negative" style="font-size: 32px; margin-top: 10px;">₱0.00</h2>
                     </div>
 
-                    <!-- Shown to Treasurer / Auditor -->
+                    <!-- Shown to Treasurer / Auditor / Admin -->
                     <div class="card" id="rosterCard">
                         <div class="card-heading-row">
                             <h3>Class Roster & Balances</h3>
@@ -277,12 +280,13 @@
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th>Date Requested</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="pendingRequestsBody">
-                        <tr><td colspan="4">Loading pending requests...</td></tr>
+                        <tr><td colspan="5">Loading pending requests...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -294,13 +298,14 @@
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th>Status</th>
                             <th>Handled By</th>
                             <th>Date Handled</th>
                         </tr>
                     </thead>
                     <tbody id="approvalHistoryBody">
-                        <tr><td colspan="5">Loading history...</td></tr>
+                        <tr><td colspan="6">Loading history...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -340,17 +345,17 @@
         const CLOUDINARY_CLOUD_NAME = "rmx5ggvc";
         const CLOUDINARY_UPLOAD_PRESET = "Tala_Fund";
 
-        // Environment Details (Assuming these are populated correctly on login)
-        const userRole = sessionStorage.getItem("userRole"); // 'student', 'treasurer', or 'auditor'
+        // Environment Details
+        const userRole = sessionStorage.getItem("userRole"); 
         const userClass = sessionStorage.getItem("userClass");
         const currentUserName = sessionStorage.getItem("userName") || "Admin User";
-        const studentId = sessionStorage.getItem("studentId"); // Vital for student to view their own balance
+        const studentId = sessionStorage.getItem("studentId"); 
 
         if (!userRole || !userClass) {
             window.location.href = "index.html";
         }
 
-        const isAdmin = userRole === 'treasurer' || userRole === 'auditor';
+        const isAdmin = userRole === 'admin' || userRole === 'treasurer' || userRole === 'auditor';
 
         document.getElementById("displayRole").innerText = userRole.toUpperCase();
         document.getElementById("displayClass").innerText = userClass.replace('_', ' ').toUpperCase();
@@ -423,7 +428,6 @@
         // ====== FETCH STUDENTS / BALANCE ======
         async function fetchStudents() {
             if (!isAdmin) {
-                // If student, just fetch their own balance
                 if (studentId) {
                     try {
                         const docSnap = await getDoc(doc(db, studentsPath, studentId));
@@ -432,7 +436,7 @@
                         }
                     } catch (e) { console.error("Error fetching student balance:", e); }
                 }
-                return []; // End execution here for non-admins
+                return []; 
             }
 
             const tableBody = document.getElementById('studentTableBody');
@@ -649,18 +653,16 @@
             if (!isAdmin) return;
             const pendingBody = document.getElementById('pendingRequestsBody');
             const historyBody = document.getElementById('approvalHistoryBody');
-            pendingBody.innerHTML = '<tr><td colspan="4">Loading pending requests...</td></tr>';
-            historyBody.innerHTML = '<tr><td colspan="5">Loading history...</td></tr>';
+            pendingBody.innerHTML = '<tr><td colspan="5">Loading pending requests...</td></tr>';
+            historyBody.innerHTML = '<tr><td colspan="6">Loading history...</td></tr>';
 
             try {
-                // Assuming request documents use the User's UID as the document ID
                 const q = query(collection(db, "signupRequests"), where("requestedClass", "==", userClass));
                 const querySnapshot = await getDocs(q);
                 
                 const requests = [];
                 querySnapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
 
-                // Separate pending from resolved
                 const pending = requests.filter(r => r.status === 'pending');
                 const resolved = requests.filter(r => r.status !== 'pending');
 
@@ -669,30 +671,33 @@
 
                 // Render Pending
                 if (pending.length === 0) {
-                    pendingBody.innerHTML = '<tr><td colspan="4">No pending requests.</td></tr>';
+                    pendingBody.innerHTML = '<tr><td colspan="5">No pending requests.</td></tr>';
                 } else {
                     pendingBody.innerHTML = '';
                     pending.forEach(req => {
                         const date = req.submittedAt ? new Date(req.submittedAt).toLocaleDateString() : 'Unknown';
+                        const reqRole = req.role ? req.role.toUpperCase() : 'STUDENT';
+                        
                         const row = document.createElement('tr');
                         row.innerHTML = `
                             <td>${escapeHtml(req.name)}</td>
                             <td>${escapeHtml(req.email)}</td>
+                            <td><span class="badge-role">${escapeHtml(reqRole)}</span></td>
                             <td>${escapeHtml(date)}</td>
                             <td>
-                                <button class="btn-small btn-approve" data-action="approve" data-id="${escapeHtml(req.id)}" data-name="${escapeHtml(req.name)}" data-email="${escapeHtml(req.email)}">Approve</button>
+                                <button class="btn-small btn-approve" data-action="approve" data-id="${escapeHtml(req.id)}" data-name="${escapeHtml(req.name)}" data-email="${escapeHtml(req.email)}" data-role="${escapeHtml(req.role || 'student')}">Approve</button>
                                 <button class="btn-small btn-del" data-action="reject" data-id="${escapeHtml(req.id)}">Reject</button>
                             </td>
                         `;
                         
                         row.querySelector('[data-action="approve"]').addEventListener('click', async (e) => {
-                            if(confirm(`Approve ${req.name}? This generates their student document and provides access.`)) {
-                                await handleRequest(e.target.dataset.id, e.target.dataset.name, e.target.dataset.email, 'approved');
+                            if(confirm(`Approve ${req.name} for the role of ${reqRole}?`)) {
+                                await handleRequest(e.target.dataset.id, e.target.dataset.name, e.target.dataset.email, e.target.dataset.role, 'approved');
                             }
                         });
                         row.querySelector('[data-action="reject"]').addEventListener('click', async (e) => {
                             if(confirm(`Reject this request?`)) {
-                                await handleRequest(e.target.dataset.id, req.name, req.email, 'rejected');
+                                await handleRequest(e.target.dataset.id, req.name, req.email, req.role, 'rejected');
                             }
                         });
                         pendingBody.appendChild(row);
@@ -701,16 +706,19 @@
 
                 // Render History
                 if (resolved.length === 0) {
-                    historyBody.innerHTML = '<tr><td colspan="5">No approval history.</td></tr>';
+                    historyBody.innerHTML = '<tr><td colspan="6">No approval history.</td></tr>';
                 } else {
                     historyBody.innerHTML = '';
                     resolved.forEach(req => {
                         const date = req.approvedAt ? new Date(req.approvedAt).toLocaleDateString() : 'Unknown';
                         const statusColor = req.status === 'approved' ? 'color: #27ae60;' : 'color: #e74c3c;';
+                        const reqRole = req.role ? req.role.toUpperCase() : 'STUDENT';
+                        
                         const row = document.createElement('tr');
                         row.innerHTML = `
                             <td>${escapeHtml(req.name)}</td>
                             <td>${escapeHtml(req.email)}</td>
+                            <td><span class="badge-role" style="background-color:#95a5a6;">${escapeHtml(reqRole)}</span></td>
                             <td style="font-weight: bold; ${statusColor}">${escapeHtml(req.status.toUpperCase())}</td>
                             <td>${escapeHtml(req.approvedBy || 'Unknown')}</td>
                             <td>${escapeHtml(date)}</td>
@@ -720,33 +728,30 @@
                 }
             } catch (error) {
                 console.error("Fetch Approvals Error:", error);
-                pendingBody.innerHTML = '<tr><td colspan="4" style="color:red;">Error loading requests.</td></tr>';
-                historyBody.innerHTML = '<tr><td colspan="5" style="color:red;">Error loading history.</td></tr>';
+                pendingBody.innerHTML = '<tr><td colspan="5" style="color:red;">Error loading requests.</td></tr>';
+                historyBody.innerHTML = '<tr><td colspan="6" style="color:red;">Error loading history.</td></tr>';
             }
         }
 
-        async function handleRequest(uid, name, email, actionStatus) {
+        async function handleRequest(uid, name, email, role, actionStatus) {
             try {
                 if (actionStatus === 'approved') {
-                    // 1. Create Student in Ledger
                     const studentRef = await addDoc(collection(db, studentsPath), {
                         name: name,
                         balance_due: 0,
                         date_added: new Date().toISOString()
                     });
 
-                    // 2. Create User Profile Doc for Security Rules mapping
                     await setDoc(doc(db, "users", uid), {
                         name: name,
                         email: email,
-                        role: "student",
+                        role: role || "student", 
                         classId: userClass,
                         studentId: studentRef.id,
                         approved: true
                     });
                 }
 
-                // 3. Mark the signupRequest status
                 await updateDoc(doc(db, "signupRequests", uid), {
                     status: actionStatus,
                     approvedBy: currentUserName,
@@ -901,6 +906,77 @@
             
             const refreshBtn = document.getElementById('refreshDashboardBtn');
             if (refreshBtn) refreshBtn.addEventListener('click', refreshDashboard);
+        }
+
+        // ====== CLASS DELETION LOGIC ======
+        let isDeletingClass = false;
+        let deleteInterval;
+        const deleteClassBtn = document.getElementById('deleteClassBtn');
+
+        if (userRole === 'admin') {
+            deleteClassBtn.style.display = 'block';
+            
+            deleteClassBtn.addEventListener('click', async () => {
+                if (isDeletingClass) {
+                    // Allows canceling during the 3 second countdown
+                    clearInterval(deleteInterval);
+                    isDeletingClass = false;
+                    deleteClassBtn.innerText = 'Delete Class';
+                    deleteClassBtn.style.backgroundColor = '#8b0000';
+                    return;
+                }
+
+                if (confirm("WARNING: This will permanently delete ALL students, transactions, expenses, and history for this class. Are you sure you want to proceed?")) {
+                    isDeletingClass = true;
+                    let timeLeft = 3;
+                    deleteClassBtn.innerText = `Cancel Deletion (${timeLeft}s)`;
+                    deleteClassBtn.style.backgroundColor = '#f39c12';
+
+                    deleteInterval = setInterval(async () => {
+                        timeLeft--;
+                        if (timeLeft > 0) {
+                            deleteClassBtn.innerText = `Cancel Deletion (${timeLeft}s)`;
+                        } else {
+                            // Time is up, execute deletion
+                            clearInterval(deleteInterval);
+                            deleteClassBtn.innerText = 'Deleting Class...';
+                            deleteClassBtn.disabled = true;
+                            await executeClassDeletion();
+                        }
+                    }, 1000);
+                }
+            });
+        }
+
+        async function executeClassDeletion() {
+            try {
+                const paths = [studentsPath, transactionsPath, disbursementsPath, assetsPath];
+                
+                // 1. Delete all class documents (Students, Transactions, Expenses, Assets)
+                for (const path of paths) {
+                    const snap = await getDocs(collection(db, path));
+                    const promises = [];
+                    snap.forEach(d => promises.push(deleteDoc(doc(db, path, d.id))));
+                    await Promise.all(promises);
+                }
+
+                // 2. Delete signup requests tied to this class
+                const reqSnap = await getDocs(query(collection(db, "signupRequests"), where("requestedClass", "==", userClass)));
+                const reqPromises = [];
+                reqSnap.forEach(d => reqPromises.push(deleteDoc(doc(db, "signupRequests", d.id))));
+                await Promise.all(reqPromises);
+
+                alert("Class deleted successfully. You will now be logged out.");
+                sessionStorage.clear();
+                window.location.href = "index.html";
+            } catch (error) {
+                console.error("Error deleting class:", error);
+                alert("Failed to completely delete the class.");
+                isDeletingClass = false;
+                deleteClassBtn.innerText = 'Delete Class';
+                deleteClassBtn.style.backgroundColor = '#8b0000';
+                deleteClassBtn.disabled = false;
+            }
         }
 
         document.getElementById('refreshHistoryBtn').addEventListener('click', fetchGeneralHistory);

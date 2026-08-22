@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; display: flex; }
+        
+        .sidebar { width: 250px; background-color: #2c3e50; color: white; height: 100vh; padding: 20px; box-sizing: border-box; position: fixed; display: flex; flex-direction: column; }
+        .sidebar h2 { margin-top: 0; border-bottom: 1px solid #455a64; padding-bottom: 10px; }
+        
+        .nav-btn { width: 100%; padding: 12px; margin-top: 10px; background-color: transparent; color: #bdc3c7; border: 1px solid #455a64; border-radius: 4px; cursor: pointer; text-align: left; font-size: 15px; transition: 0.2s; }
+        .nav-btn:hover { background-color: #34495e; color: white; }
+        .nav-btn.active { background-color: #3498db; color: white; border-color: #3498db; font-weight: bold; }
+
+        .sidebar .logout-btn { margin-top: auto; background-color: #e74c3c; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .sidebar .logout-btn:hover { background-color: #c0392b; }
+        
+        .main-content { margin-left: 250px; flex-grow: 1; padding: 30px; box-sizing: border-box; min-height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .grid-container { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start; }
+
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .card input { width: 100%; padding: 8px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .card button { width: 100%; padding: 10px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .card button:hover { background-color: #2ecc71; }
+        .card .btn-red { background-color: #e74c3c; }
+        .card .btn-red:hover { background-color: #c0392b; }
+        .status-msg { margin-top: 10px; font-size: 14px; display: none; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; color: #333; }
+        .balance-due { font-weight: bold; color: #e74c3c; }
+        .receipt-link { color: #3498db; text-decoration: none; font-weight: bold; }
+        .receipt-link:hover { text-decoration: underline; }
+
+        .btn-small { padding: 5px 8px; font-size: 12px; margin-right: 4px; border: none; border-radius: 3px; cursor: pointer; color: white; display: inline-block; width: auto !important; }
+        .btn-edit { background-color: #f39c12 !important; }
+        .btn-edit:hover { background-color: #d68910 !important; }
+        .btn-del { background-color: #e74c3c !important; }
+        .btn-del:hover { background-color: #c0392b !important; }
+        .btn-pay { background-color: #3498db !important; }
+        .btn-pay:hover { background-color: #2980b9 !important; }
+        .btn-approve { background-color: #27ae60 !important; }
+        .btn-approve:hover { background-color: #2ecc71 !important; }
+
+        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: white; margin: 10% auto; padding: 20px; border-radius: 8px; width: 320px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .modal-content h3 { margin-top: 0; }
+        .modal-content input { width: 100%; padding: 8px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-buttons button { padding: 10px; flex: 1; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-confirm { background-color: #3498db; }
+        .btn-confirm:hover { background-color: #2980b9; }
+        .btn-cancel { background-color: #95a5a6; }
+        .btn-cancel:hover { background-color: #7f8c8d; }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .summary-card { background: white; padding: 18px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .summary-card span { display: block; color: #667; font-size: 13px; margin-bottom: 8px; }
+        .summary-card strong { font-size: 22px; color: #2c3e50; }
+        .helper-text { color: #667; font-size: 13px; margin-top: -4px; line-height: 1.4; }
+        .card-heading-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .card-heading-row h3 { margin-bottom: 0; }
+        .secondary-btn { width: auto !important; background: #95a5a6 !important; padding: 7px 12px !important; }
+        .secondary-btn:hover { background: #7f8c8d !important; }
+        .reconciliation { display: grid; gap: 10px; }
+        .reconciliation > div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .reconciliation .recon-total { border-bottom: none; border-top: 2px solid #2c3e50; margin-top: 4px; padding-top: 14px; font-size: 16px; }
+        .amount-positive { color: #27ae60; font-weight: bold; }
+        .amount-negative { color: #e74c3c; font-weight: bold; }
+        .badge { display: inline-block; padding: 3px 7px; border-radius: 10px; font-size: 11px; background: #eee; }
+
+        .file-label { display: block; font-size: 13px; font-weight: bold; color: #444; margin: 12px 0 6px; }
+        .file-label input[type="file"] { display: block; margin-top: 7px; width: 100%; }
+        .receipt-preview { min-height: 20px; margin: 6px 0 12px; color: #777; font-size: 12px; }
+        .receipt-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; vertical-align: middle; }
+        .receipt-link-small { display: inline-flex; align-items: center; gap: 5px; }
+        
+        @media (max-width: 1000px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .sidebar { width: 190px; }
+            .main-content { margin-left: 190px; padding: 15px; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .grid-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Ledger Menu</h2>
+        <p style="margin-bottom: 30px;"><strong>Role:</strong> <span id="displayRole">Loading...</span></p>
+        
+        <button class="nav-btn active" id="nav-dashboard">Dashboard</button>
+        <button class="nav-btn" id="nav-cdj">CDJ (Expenses)</button>
+        <button class="nav-btn" id="nav-history">History</button>
+        <button class="nav-btn" id="nav-approvals">Approvals</button>
+        
+        <button id="logoutBtn" class="logout-btn">Log Out</button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1><span id="displayTabTitle">Dashboard</span>: <span id="displayClass">Loading...</span></h1>
+        </div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>Total Class Funds Received</span>
+                    <strong id="summaryCollections">₱0.00</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Current Cash / Assets</span>
+                    <strong id="summaryCurrentAssets">₱0.00</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Total Expenses (CDJ)</span>
+                    <strong id="summaryExpenses">₱0.00</strong>
+                </div>
+                <div class="summary-card" id="summaryReceivablesCard">
+                    <span>Outstanding Student Balances</span>
+                    <strong id="summaryReceivables">₱0.00</strong>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <div id="treasurerControls">
+                    <div class="card">
+                        <h3>Class Fund / Asset Balance</h3>
+                        <p class="helper-text">Opening assets are added to collected cash when calculating current available funds.</p>
+                        <input type="number" id="assetAmount" placeholder="Amount (₱)" required min="0" step="0.01">
+                        <input type="text" id="assetReason" placeholder="Reason (e.g., Opening Cash, Donation)" required>
+                        <button id="addAssetBtn">Add Cash / Asset</button>
+                        <div id="assetStatus" class="status-msg"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Declare New Collection</h3>
+                        <input type="text" id="collectionName" placeholder="e.g., Week 1 Fund" required>
+                        <input type="number" id="collectionAmount" placeholder="Amount (₱)" required min="1" step="0.01">
+                        <button id="declareCollectionBtn">Apply to All Students</button>
+                        <div id="collectionStatus" class="status-msg"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <!-- Shown only to Students -->
+                    <div class="card" id="myBalanceCard" style="display:none;">
+                        <h3>My Outstanding Balance</h3>
+                        <h2 id="myPersonalBalance" class="amount-negative" style="font-size: 32px; margin-top: 10px;">₱0.00</h2>
+                    </div>
+
+                    <!-- Shown to Treasurer / Auditor -->
+                    <div class="card" id="rosterCard">
+                        <div class="card-heading-row">
+                            <h3>Class Roster & Balances</h3>
+                            <button id="refreshDashboardBtn" class="secondary-btn">Refresh</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Balance Due</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+                                <tr><td colspan="3">Loading students...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <h3>Fund Reconciliation</h3>
+                        <div class="reconciliation">
+                            <div><span>Opening / Added Assets</span><strong id="reconAssets">₱0.00</strong></div>
+                            <div><span>Cash Collected</span><strong id="reconCollections">₱0.00</strong></div>
+                            <div><span>Less: CDJ Expenses</span><strong id="reconExpenses">-₱0.00</strong></div>
+                            <div class="recon-total"><span>Current Available Cash / Assets</span><strong id="reconCurrent">₱0.00</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HISTORY -->
+        <div id="tab-history" class="tab-content">
+            <div class="card">
+                <div class="card-heading-row">
+                    <div>
+                        <h3>General Fund History</h3>
+                        <p class="helper-text">Collections, asset additions, and CDJ expenses are shown together.</p>
+                    </div>
+                    <button id="refreshHistoryBtn" class="secondary-btn">Refresh</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Person / Payee</th>
+                            <th>Particulars</th>
+                            <th>Amount</th>
+                            <th>Proof</th>
+                        </tr>
+                    </thead>
+                    <tbody id="generalHistoryTableBody">
+                        <tr><td colspan="6">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: CDJ (Cash Disbursements Journal) -->
+        <div id="tab-cdj" class="tab-content">
+            <div class="grid-container">
+                <div id="cdjControls">
+                    <div class="card">
+                        <h3>Record New Expense</h3>
+                        <input type="date" id="expenseDate" required>
+                        <input type="text" id="expensePayee" placeholder="Payee (e.g., Bookstore, Janitor)" required>
+                        <input type="text" id="expenseReason" placeholder="Particulars / Reason" required>
+                        <input type="number" id="expenseAmount" placeholder="Amount Spent (₱)" required min="1" step="0.01">
+                        <label class="file-label">
+                            Receipt / Proof Image
+                            <input type="file" id="expenseReceiptImage" accept="image/*">
+                        </label>
+                        <div id="expenseReceiptPreview" class="receipt-preview">No receipt selected.</div>
+                        <button id="recordExpenseBtn" class="btn-red">Record Disbursement</button>
+                        <div id="expenseStatus" class="status-msg"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <h3>Disbursement History</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Payee</th>
+                                    <th>Particulars</th>
+                                    <th>Amount</th>
+                                    <th>Receipt</th>
+                                    <th>Balance After</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody">
+                                <tr><td colspan="7">Loading disbursements...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 4: APPROVALS -->
+        <div id="tab-approvals" class="tab-content">
+            <div class="card">
+                <h3>Pending Sign-Up Requests</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Date Requested</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingRequestsBody">
+                        <tr><td colspan="4">Loading pending requests...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Approval History</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Handled By</th>
+                            <th>Date Handled</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvalHistoryBody">
+                        <tr><td colspan="5">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h3>Process Payment</h3>
+            <p><strong>Student:</strong> <span id="modalStudentName"></span></p>
+            <p><strong>Current Balance:</strong> ₱<span id="modalStudentBalance"></span></p>
+            
+            <label style="font-size: 14px; font-weight: bold; margin-top: 10px; display: block;">Payment For (Fund Name)</label>
+            <input type="text" id="paymentDescription" placeholder="e.g., Festival Fund" required>
+            
+            <label style="font-size: 14px; font-weight: bold; margin-top: 10px; display: block;">Amount Received (₱)</label>
+            <input type="number" id="paymentInput" placeholder="Amount" required min="1">
+            
+            <label style="font-size: 14px; font-weight: bold; margin-top: 10px; display: block;">Upload Receipt (Optional)</label>
+            <input type="file" id="receiptImage" accept="image/*">
+            
+            <div class="modal-buttons">
+                <button id="confirmPaymentBtn" class="btn-confirm">Receive Cash</button>
+                <button id="cancelPaymentBtn" class="btn-cancel">Cancel</button>
+            </div>
+            <div id="paymentStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, setDoc, getDoc, deleteDoc, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+        const CLOUDINARY_CLOUD_NAME = "rmx5ggvc";
+        const CLOUDINARY_UPLOAD_PRESET = "Tala_Fund";
+
+        // Environment Details (Assuming these are populated correctly on login)
+        const userRole = sessionStorage.getItem("userRole"); // 'student', 'treasurer', or 'auditor'
+        const userClass = sessionStorage.getItem("userClass");
+        const currentUserName = sessionStorage.getItem("userName") || "Admin User";
+        const studentId = sessionStorage.getItem("studentId"); // Vital for student to view their own balance
+
+        if (!userRole || !userClass) {
+            window.location.href = "index.html";
+        }
+
+        const isAdmin = userRole === 'treasurer' || userRole === 'auditor';
+
+        document.getElementById("displayRole").innerText = userRole.toUpperCase();
+        document.getElementById("displayClass").innerText = userClass.replace('_', ' ').toUpperCase();
+
+        // Security / Visibility Toggles
+        if (!isAdmin) {
+            document.getElementById("treasurerControls").style.display = "none";
+            document.getElementById("cdjControls").style.display = "none";
+            document.getElementById("nav-approvals").style.display = "none";
+            document.getElementById("rosterCard").style.display = "none";
+            document.getElementById("summaryReceivablesCard").style.display = "none";
+            document.getElementById("myBalanceCard").style.display = "block";
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQ9fAP2-LVfbg7k32_furBaiMTCRXNG5I",
+            authDomain: "tala-fund.firebaseapp.com",
+            projectId: "tala-fund",
+            storageBucket: "tala-fund.firebasestorage.app",
+            messagingSenderId: "224365963087",
+            appId: "1:224365963087:web:54d3b95eda641a9ec4473a",
+            measurementId: "G-E821ZDNBG4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        const tabs = ['dashboard', 'history', 'cdj', 'approvals'];
+        const tabTitles = { dashboard: 'Dashboard', history: 'General Fund History', cdj: 'Cash Disbursements Journal', approvals: 'Access Approvals' };
+
+        tabs.forEach(tab => {
+            const navElement = document.getElementById(`nav-${tab}`);
+            if (navElement) {
+                navElement.addEventListener('click', async () => {
+                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    document.getElementById(`nav-${tab}`).classList.add('active');
+                    document.getElementById(`tab-${tab}`).classList.add('active');
+                    document.getElementById('displayTabTitle').innerText = tabTitles[tab];
+
+                    if (tab === 'dashboard') { await refreshDashboard(); } 
+                    else if (tab === 'history') { await fetchGeneralHistory(); } 
+                    else if (tab === 'cdj') { await refreshDashboard(); } 
+                    else if (tab === 'approvals') { await fetchApprovals(); }
+                });
+            }
+        });
+
+        document.getElementById('expenseDate').valueAsDate = new Date();
+
+        let currentPaymentStudentId = null;
+        let currentPaymentStudentBalance = 0;
+        let cachedOpeningAssets = 0;
+        let cachedCollections = 0;
+        let cachedExpenses = 0;
+        let cachedCurrentAssets = 0;
+
+        const classBase = `classes/${userClass}`;
+        const studentsPath = `${classBase}/students`;
+        const transactionsPath = `${classBase}/transactions`;
+        const disbursementsPath = `${classBase}/disbursements`;
+        const assetsPath = `${classBase}/assets`;
+
+        function money(value) { return `₱${Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+        function safeNumber(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+        function escapeHtml(value) { return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+        function showStatus(id, message, color = "#333") { const el = document.getElementById(id); el.innerText = message; el.style.color = color; el.style.display = "block"; }
+
+        // ====== FETCH STUDENTS / BALANCE ======
+        async function fetchStudents() {
+            if (!isAdmin) {
+                // If student, just fetch their own balance
+                if (studentId) {
+                    try {
+                        const docSnap = await getDoc(doc(db, studentsPath, studentId));
+                        if (docSnap.exists()) {
+                            document.getElementById('myPersonalBalance').innerText = money(docSnap.data().balance_due);
+                        }
+                    } catch (e) { console.error("Error fetching student balance:", e); }
+                }
+                return []; // End execution here for non-admins
+            }
+
+            const tableBody = document.getElementById('studentTableBody');
+            tableBody.innerHTML = '<tr><td colspan="3">Loading students...</td></tr>';
+
+            try {
+                const querySnapshot = await getDocs(collection(db, studentsPath));
+                if (querySnapshot.empty) {
+                    tableBody.innerHTML = '<tr><td colspan="3">No students found.</td></tr>';
+                    return [];
+                }
+
+                const students = [];
+                querySnapshot.forEach(studentDoc => {
+                    students.push({ id: studentDoc.id, ...studentDoc.data() });
+                });
+
+                students.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+                tableBody.innerHTML = '';
+                let totalReceivables = 0;
+
+                students.forEach(student => {
+                    const balance = Math.max(0, safeNumber(student.balance_due));
+                    totalReceivables += balance;
+
+                    const action = `<button class="btn-small btn-pay" data-action="pay" data-id="${escapeHtml(student.id)}" data-name="${escapeHtml(student.name)}" data-balance="${balance}">Pay</button>
+                                    <button class="btn-small btn-edit" data-action="edit" data-id="${escapeHtml(student.id)}" data-name="${escapeHtml(student.name)}">Edit</button>
+                                    <button class="btn-small btn-del" data-action="del" data-id="${escapeHtml(student.id)}">Del</button>`;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(student.name)}</td>
+                        <td class="balance-due">${money(balance)}</td>
+                        <td>${action}</td>
+                    `;
+
+                    row.querySelector('[data-action="pay"]').addEventListener('click', (e) => {
+                        openPaymentModal(e.target.dataset.id, e.target.dataset.name, safeNumber(e.target.dataset.balance));
+                    });
+                    row.querySelector('[data-action="edit"]').addEventListener('click', async (e) => {
+                        const newName = prompt("Enter the updated name for this student:", e.target.dataset.name);
+                        if (newName && newName.trim() !== "") {
+                            await updateDoc(doc(db, studentsPath, e.target.dataset.id), { name: newName.trim() });
+                            await refreshDashboard();
+                        }
+                    });
+                    row.querySelector('[data-action="del"]').addEventListener('click', async (e) => {
+                        if (confirm("Are you sure you want to remove this student? (This won't delete their past payment history)")) {
+                            await deleteDoc(doc(db, studentsPath, e.target.dataset.id));
+                            await refreshDashboard();
+                        }
+                    });
+                    
+                    tableBody.appendChild(row);
+                });
+
+                document.getElementById('summaryReceivables').innerText = money(totalReceivables);
+                return students;
+            } catch (error) {
+                console.error("Fetch students error:", error);
+                tableBody.innerHTML = '<tr><td colspan="3" style="color:red;">Failed to load data.</td></tr>';
+                return [];
+            }
+        }
+
+        async function fetchTransactions() {
+            try {
+                const q = query(collection(db, transactionsPath), orderBy("date", "desc"), limit(100));
+                const querySnapshot = await getDocs(q);
+                const transactions = [];
+                querySnapshot.forEach(docSnap => transactions.push({ id: docSnap.id, ...docSnap.data() }));
+                return transactions;
+            } catch (error) { return []; }
+        }
+
+        async function fetchDisbursementsRaw() {
+            try {
+                const q = query(collection(db, disbursementsPath), orderBy("date", "desc"), limit(100));
+                const querySnapshot = await getDocs(q);
+                const expenses = [];
+                querySnapshot.forEach(docSnap => expenses.push({ id: docSnap.id, ...docSnap.data() }));
+                return expenses;
+            } catch (error) { return []; }
+        }
+
+        async function fetchAssets() {
+            try {
+                const q = query(collection(db, assetsPath), orderBy("date", "desc"), limit(100));
+                const querySnapshot = await getDocs(q);
+                const assets = [];
+                querySnapshot.forEach(docSnap => assets.push({ id: docSnap.id, ...docSnap.data() }));
+                return assets;
+            } catch (error) { return []; }
+        }
+
+        // ====== CDJ TABLE RENDERING ======
+        function renderCDJTable(expenses, startingBalance) {
+            const tableBody = document.getElementById('expenseTableBody');
+            if (expenses.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7">No expenses recorded yet.</td></tr>';
+                return;
+            }
+
+            expenses.sort((a, b) => new Date(a.date) - new Date(b.date));
+            tableBody.innerHTML = '';
+            
+            let runningBalance = startingBalance;
+            
+            expenses.forEach(expense => {
+                runningBalance -= Math.abs(safeNumber(expense.amount));
+                const date = new Date(expense.date).toLocaleDateString();
+                const receipt = expense.receipt_url ? `<a href="${escapeHtml(expense.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link-small"><img src="${escapeHtml(expense.receipt_url)}" alt="Receipt" class="receipt-thumb"></a>` : 'None';
+                
+                const actionBtn = isAdmin 
+                    ? `<button class="btn-small btn-del void-btn" data-id="${escapeHtml(expense.id)}">Void</button>`
+                    : 'View Only';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${escapeHtml(date)}</td>
+                    <td>${escapeHtml(expense.payee)}</td>
+                    <td>${escapeHtml(expense.reason)}</td>
+                    <td class="amount-negative">-${money(expense.amount)}</td>
+                    <td>${receipt}</td>
+                    <td class="${runningBalance < 0 ? 'amount-negative' : 'amount-positive'}">${money(runningBalance)}</td>
+                    <td>${actionBtn}</td>
+                `;
+
+                if (isAdmin) {
+                    row.querySelector('.void-btn').addEventListener('click', async (e) => {
+                        if (confirm("Void this expense? The amount will immediately return to your Class Fund assets.")) {
+                            await deleteDoc(doc(db, disbursementsPath, e.target.dataset.id));
+                            await refreshDashboard();
+                        }
+                    });
+                }
+                tableBody.appendChild(row);
+            });
+
+            [...tableBody.children].reverse().forEach(row => tableBody.appendChild(row));
+        }
+
+        async function getFundSummary() {
+            const [transactions, expensesList, assets] = await Promise.all([
+                fetchTransactions(), fetchDisbursementsRaw(), fetchAssets()
+            ]);
+
+            cachedCollections = transactions.filter(tx => tx.type === 'cash_receipt').reduce((sum, tx) => sum + safeNumber(tx.amount_paid), 0);
+            cachedExpenses = expensesList.reduce((sum, e) => sum + safeNumber(e.amount), 0);
+            cachedOpeningAssets = assets.reduce((sum, a) => sum + safeNumber(a.amount), 0);
+            cachedCurrentAssets = cachedOpeningAssets + cachedCollections - cachedExpenses;
+
+            return { expensesList };
+        }
+
+        async function refreshDashboard() {
+            const [students, summary] = await Promise.all([fetchStudents(), getFundSummary()]);
+
+            document.getElementById('summaryCollections').innerText = money(cachedCollections);
+            document.getElementById('summaryCurrentAssets').innerText = money(cachedCurrentAssets);
+            document.getElementById('summaryExpenses').innerText = money(cachedExpenses);
+
+            document.getElementById('reconAssets').innerText = money(cachedOpeningAssets);
+            document.getElementById('reconCollections').innerText = money(cachedCollections);
+            document.getElementById('reconExpenses').innerText = `-${money(cachedExpenses)}`;
+            document.getElementById('reconCurrent').innerText = money(cachedCurrentAssets);
+
+            const currentEl = document.getElementById('summaryCurrentAssets');
+            currentEl.style.color = cachedCurrentAssets < 0 ? '#e74c3c' : '#2c3e50';
+
+            renderCDJTable(summary.expensesList, cachedOpeningAssets + cachedCollections);
+        }
+
+        // ====== GENERAL HISTORY ======
+        async function fetchGeneralHistory() {
+            const body = document.getElementById('generalHistoryTableBody');
+            body.innerHTML = '<tr><td colspan="6">Loading history...</td></tr>';
+
+            try {
+                const [transactions, expenses, assets] = await Promise.all([ fetchTransactions(), fetchDisbursementsRaw(), fetchAssets() ]);
+                const entries = [];
+
+                transactions.forEach(tx => { entries.push({ date: tx.date, type: 'Cash Receipt', person: tx.student_name || '-', particulars: tx.fund_name || 'General collection', amount: safeNumber(tx.amount_paid), proof: tx.receipt_url ? `<a href="${escapeHtml(tx.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : 'Cash (No Receipt)' }); });
+                expenses.forEach(expense => { entries.push({ date: expense.date, type: 'CDJ Expense', person: expense.payee || '-', particulars: expense.reason || '-', amount: -Math.abs(safeNumber(expense.amount)), proof: expense.receipt_url ? `<a href="${escapeHtml(expense.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : 'No receipt' }); });
+                assets.forEach(asset => { entries.push({ date: asset.date, type: 'Asset Addition', person: 'Class Fund', particulars: asset.reason || 'Asset / opening cash', amount: safeNumber(asset.amount), proof: '-' }); });
+
+                entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!entries.length) { body.innerHTML = '<tr><td colspan="6">No history yet.</td></tr>'; return; }
+                body.innerHTML = '';
+                
+                entries.slice(0, 100).forEach(entry => {
+                    const date = new Date(entry.date).toLocaleDateString();
+                    const amountClass = entry.amount >= 0 ? 'amount-positive' : 'amount-negative';
+                    const amountText = entry.amount >= 0 ? `+${money(entry.amount)}` : `-${money(Math.abs(entry.amount))}`;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(date)}</td>
+                        <td><span class="badge">${escapeHtml(entry.type)}</span></td>
+                        <td>${escapeHtml(entry.person)}</td>
+                        <td>${escapeHtml(entry.particulars)}</td>
+                        <td class="${amountClass}">${amountText}</td>
+                        <td>${entry.proof}</td>
+                    `;
+                    body.appendChild(row);
+                });
+            } catch (error) { body.innerHTML = '<tr><td colspan="6" style="color:red;">Failed to load history.</td></tr>'; }
+        }
+
+        // ====== ACCESS APPROVALS ======
+        async function fetchApprovals() {
+            if (!isAdmin) return;
+            const pendingBody = document.getElementById('pendingRequestsBody');
+            const historyBody = document.getElementById('approvalHistoryBody');
+            pendingBody.innerHTML = '<tr><td colspan="4">Loading pending requests...</td></tr>';
+            historyBody.innerHTML = '<tr><td colspan="5">Loading history...</td></tr>';
+
+            try {
+                // Assuming request documents use the User's UID as the document ID
+                const q = query(collection(db, "signupRequests"), where("requestedClass", "==", userClass));
+                const querySnapshot = await getDocs(q);
+                
+                const requests = [];
+                querySnapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
+
+                // Separate pending from resolved
+                const pending = requests.filter(r => r.status === 'pending');
+                const resolved = requests.filter(r => r.status !== 'pending');
+
+                pending.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+                resolved.sort((a, b) => new Date(b.approvedAt || b.submittedAt) - new Date(a.approvedAt || a.submittedAt));
+
+                // Render Pending
+                if (pending.length === 0) {
+                    pendingBody.innerHTML = '<tr><td colspan="4">No pending requests.</td></tr>';
+                } else {
+                    pendingBody.innerHTML = '';
+                    pending.forEach(req => {
+                        const date = req.submittedAt ? new Date(req.submittedAt).toLocaleDateString() : 'Unknown';
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${escapeHtml(req.name)}</td>
+                            <td>${escapeHtml(req.email)}</td>
+                            <td>${escapeHtml(date)}</td>
+                            <td>
+                                <button class="btn-small btn-approve" data-action="approve" data-id="${escapeHtml(req.id)}" data-name="${escapeHtml(req.name)}" data-email="${escapeHtml(req.email)}">Approve</button>
+                                <button class="btn-small btn-del" data-action="reject" data-id="${escapeHtml(req.id)}">Reject</button>
+                            </td>
+                        `;
+                        
+                        row.querySelector('[data-action="approve"]').addEventListener('click', async (e) => {
+                            if(confirm(`Approve ${req.name}? This generates their student document and provides access.`)) {
+                                await handleRequest(e.target.dataset.id, e.target.dataset.name, e.target.dataset.email, 'approved');
+                            }
+                        });
+                        row.querySelector('[data-action="reject"]').addEventListener('click', async (e) => {
+                            if(confirm(`Reject this request?`)) {
+                                await handleRequest(e.target.dataset.id, req.name, req.email, 'rejected');
+                            }
+                        });
+                        pendingBody.appendChild(row);
+                    });
+                }
+
+                // Render History
+                if (resolved.length === 0) {
+                    historyBody.innerHTML = '<tr><td colspan="5">No approval history.</td></tr>';
+                } else {
+                    historyBody.innerHTML = '';
+                    resolved.forEach(req => {
+                        const date = req.approvedAt ? new Date(req.approvedAt).toLocaleDateString() : 'Unknown';
+                        const statusColor = req.status === 'approved' ? 'color: #27ae60;' : 'color: #e74c3c;';
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${escapeHtml(req.name)}</td>
+                            <td>${escapeHtml(req.email)}</td>
+                            <td style="font-weight: bold; ${statusColor}">${escapeHtml(req.status.toUpperCase())}</td>
+                            <td>${escapeHtml(req.approvedBy || 'Unknown')}</td>
+                            <td>${escapeHtml(date)}</td>
+                        `;
+                        historyBody.appendChild(row);
+                    });
+                }
+            } catch (error) {
+                console.error("Fetch Approvals Error:", error);
+                pendingBody.innerHTML = '<tr><td colspan="4" style="color:red;">Error loading requests.</td></tr>';
+                historyBody.innerHTML = '<tr><td colspan="5" style="color:red;">Error loading history.</td></tr>';
+            }
+        }
+
+        async function handleRequest(uid, name, email, actionStatus) {
+            try {
+                if (actionStatus === 'approved') {
+                    // 1. Create Student in Ledger
+                    const studentRef = await addDoc(collection(db, studentsPath), {
+                        name: name,
+                        balance_due: 0,
+                        date_added: new Date().toISOString()
+                    });
+
+                    // 2. Create User Profile Doc for Security Rules mapping
+                    await setDoc(doc(db, "users", uid), {
+                        name: name,
+                        email: email,
+                        role: "student",
+                        classId: userClass,
+                        studentId: studentRef.id,
+                        approved: true
+                    });
+                }
+
+                // 3. Mark the signupRequest status
+                await updateDoc(doc(db, "signupRequests", uid), {
+                    status: actionStatus,
+                    approvedBy: currentUserName,
+                    approvedAt: new Date().toISOString()
+                });
+
+                await fetchApprovals();
+                await refreshDashboard();
+            } catch (error) {
+                console.error("Action error:", error);
+                alert("An error occurred processing that request.");
+            }
+        }
+
+        // ====== MODAL & TREASURER CONTROLS ======
+        const modal = document.getElementById('paymentModal');
+        function openPaymentModal(studentId, name, balance) {
+            currentPaymentStudentId = studentId; currentPaymentStudentBalance = balance;
+            document.getElementById('modalStudentName').innerText = name;
+            document.getElementById('modalStudentBalance').innerText = balance.toFixed(2);
+            document.getElementById('paymentInput').value = '';
+            document.getElementById('paymentDescription').value = '';
+            document.getElementById('receiptImage').value = '';
+            document.getElementById('paymentStatus').style.display = 'none';
+            modal.style.display = 'block';
+        }
+
+        document.getElementById('cancelPaymentBtn').addEventListener('click', () => { modal.style.display = 'none'; });
+
+        document.getElementById('confirmPaymentBtn').addEventListener('click', async () => {
+            const paymentAmount = safeNumber(document.getElementById('paymentInput').value);
+            const description = document.getElementById('paymentDescription').value.trim();
+            const fileInput = document.getElementById('receiptImage');
+            const button = document.getElementById('confirmPaymentBtn');
+
+            if (paymentAmount <= 0) { showStatus('paymentStatus', "Enter a valid amount.", "red"); return; }
+            if (paymentAmount > currentPaymentStudentBalance) { showStatus('paymentStatus', "Payment cannot be greater than the student's current balance.", "red"); return; }
+            if (!description) { showStatus('paymentStatus', "Enter what the payment is for.", "red"); return; }
+
+            showStatus('paymentStatus', "Processing...", "#333");
+            button.disabled = true;
+
+            try {
+                let receiptUrl = null;
+                if (fileInput.files.length > 0) {
+                    showStatus('paymentStatus', "Uploading receipt image...", "#333");
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                    const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
+                    if (!uploadResponse.ok) throw new Error("Receipt upload failed.");
+                    const uploadData = await uploadResponse.json();
+                    if (uploadData.secure_url) receiptUrl = uploadData.secure_url;
+                }
+
+                const newBalance = Math.max(0, currentPaymentStudentBalance - paymentAmount);
+                await updateDoc(doc(db, studentsPath, currentPaymentStudentId), { balance_due: newBalance });
+                await addDoc(collection(db, transactionsPath), {
+                    student_id: currentPaymentStudentId,
+                    student_name: document.getElementById('modalStudentName').innerText,
+                    fund_name: description, amount_paid: paymentAmount,
+                    date: new Date().toISOString(), type: 'cash_receipt', receipt_url: receiptUrl
+                });
+
+                modal.style.display = 'none';
+                await refreshDashboard();
+            } catch (error) { showStatus('paymentStatus', "Error: " + error.message, "red"); } finally { button.disabled = false; }
+        });
+
+        if (isAdmin) {
+            document.getElementById('declareCollectionBtn').addEventListener('click', async () => {
+                const nameInput = document.getElementById('collectionName'); const amountInput = document.getElementById('collectionAmount');
+                const name = nameInput.value.trim(); const amountVal = safeNumber(amountInput.value);
+
+                if (!name || amountVal <= 0) { showStatus('collectionStatus', "Enter a collection name and a valid amount.", "red"); return; }
+                showStatus('collectionStatus', "Updating...", "#333");
+
+                try {
+                    const querySnapshot = await getDocs(collection(db, studentsPath));
+                    const updatePromises = [];
+                    querySnapshot.forEach(studentDoc => {
+                        const currentBalance = safeNumber(studentDoc.data().balance_due);
+                        updatePromises.push(updateDoc(doc(db, studentsPath, studentDoc.id), { balance_due: currentBalance + amountVal }));
+                    });
+                    await Promise.all(updatePromises);
+                    showStatus('collectionStatus', `${money(amountVal)} charged to all students!`, "green");
+                    nameInput.value = ''; amountInput.value = '';
+                    await refreshDashboard();
+                } catch (error) { showStatus('collectionStatus', "Error: " + error.message, "red"); }
+            });
+
+            document.getElementById('addAssetBtn').addEventListener('click', async () => {
+                const amountInput = document.getElementById('assetAmount'); const reasonInput = document.getElementById('assetReason');
+                const amount = safeNumber(amountInput.value); const reason = reasonInput.value.trim();
+
+                if (amount <= 0 || !reason) { showStatus('assetStatus', "Enter a valid amount and reason.", "red"); return; }
+                showStatus('assetStatus', "Adding asset...", "#333");
+
+                try {
+                    await addDoc(collection(db, assetsPath), { amount, reason, date: new Date().toISOString(), type: 'asset_addition' });
+                    showStatus('assetStatus', `${money(amount)} added to class assets.`, "green");
+                    amountInput.value = ''; reasonInput.value = '';
+                    await refreshDashboard();
+                } catch (error) { showStatus('assetStatus', "Error: " + error.message, "red"); }
+            });
+
+            document.getElementById('recordExpenseBtn').addEventListener('click', async () => {
+                const dateInput = document.getElementById('expenseDate'); const payeeInput = document.getElementById('expensePayee');
+                const reasonInput = document.getElementById('expenseReason'); const amountInput = document.getElementById('expenseAmount');
+                const receiptInput = document.getElementById('expenseReceiptImage'); const amountVal = safeNumber(amountInput.value);
+
+                if (!dateInput.value || !payeeInput.value.trim() || !reasonInput.value.trim() || amountVal <= 0) { showStatus('expenseStatus', "Complete all expense fields with a valid amount.", "red"); return; }
+                const summary = await getFundSummary();
+                if (amountVal > summary.currentAssets) { showStatus('expenseStatus', `Insufficient available cash/assets. Current available: ${money(summary.currentAssets)}.`, "red"); return; }
+
+                showStatus('expenseStatus', "Recording expense...", "#333");
+
+                try {
+                    let receiptUrl = null;
+                    if (receiptInput.files.length > 0) {
+                        showStatus('expenseStatus', "Uploading receipt image...", "#333");
+                        const formData = new FormData(); formData.append('file', receiptInput.files[0]); formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                        const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
+                        if (!uploadResponse.ok) throw new Error("Receipt upload failed.");
+                        const uploadData = await uploadResponse.json();
+                        receiptUrl = uploadData.secure_url || null;
+                    }
+
+                    await addDoc(collection(db, disbursementsPath), {
+                        date: new Date(`${dateInput.value}T12:00:00`).toISOString(), payee: payeeInput.value.trim(),
+                        reason: reasonInput.value.trim(), amount: amountVal, type: 'expense', receipt_url: receiptUrl
+                    });
+
+                    showStatus('expenseStatus', `${money(amountVal)} expense recorded${receiptUrl ? ' with receipt.' : '.'}`, "green");
+                    payeeInput.value = ''; reasonInput.value = ''; amountInput.value = ''; receiptInput.value = '';
+                    document.getElementById('expenseReceiptPreview').innerHTML = 'No receipt selected.';
+                    await refreshDashboard();
+                } catch (error) { showStatus('expenseStatus', "Error: " + error.message, "red"); }
+            });
+
+            document.getElementById('expenseReceiptImage').addEventListener('change', event => {
+                const file = event.target.files[0]; const preview = document.getElementById('expenseReceiptPreview');
+                if (!file) { preview.innerText = 'No receipt selected.'; return; }
+                if (!file.type.startsWith('image/')) { preview.innerText = 'Please select an image file.'; event.target.value = ''; return; }
+                
+                preview.innerHTML = '';
+                const img = document.createElement('img'); img.className = 'receipt-thumb'; img.src = URL.createObjectURL(file);
+                preview.appendChild(img);
+                const textNode = document.createElement('span'); textNode.style.marginLeft = '8px'; textNode.innerText = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                preview.appendChild(textNode);
+            });
+            
+            const refreshBtn = document.getElementById('refreshDashboardBtn');
+            if (refreshBtn) refreshBtn.addEventListener('click', refreshDashboard);
+        }
+
+        document.getElementById('refreshHistoryBtn').addEventListener('click', fetchGeneralHistory);
+        document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.clear(); window.location.href = "index.html"; });
+
+        refreshDashboard().catch(error => console.error("Initial dashboard load error:", error));
+        fetchGeneralHistory().catch(error => console.error("Initial history load error:", error));
+    </script>
+</body>
+</html>

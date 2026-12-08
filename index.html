@@ -233,26 +233,38 @@
             align-items: flex-start;
             gap: 10px;
             padding: 12px 13px;
-            margin: 10px 0 14px;
+            margin: 10px 0 12px;
             border-radius: 13px;
             background: var(--mint);
             border: 1px solid var(--line);
             cursor: pointer;
         }
 
+        .check-card.consent-card {
+            background: #fafdfb;
+            margin-top: 12px;
+            margin-bottom: 14px;
+        }
+
         .check-card input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            margin: 1px 0 0;
+            margin: 2px 0 0;
             accent-color: var(--primary);
             flex-shrink: 0;
+            cursor: pointer;
         }
 
         .check-card span {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.45;
+        }
+
+        .check-card strong.check-title {
             font-size: 13px;
             font-weight: 600;
-            color: var(--text);
-            line-height: 1.35;
         }
 
         .check-card small {
@@ -261,6 +273,17 @@
             font-size: 11.5px;
             font-weight: 400;
             color: var(--muted);
+        }
+
+        .inline-link {
+            color: var(--primary-mid);
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
         }
 
         .btn-primary {
@@ -330,6 +353,27 @@
 
         .toggle-text a:hover { text-decoration: underline; }
 
+        .legal-footer {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legal-footer a {
+            color: var(--muted);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .legal-footer a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
         /* Success Card after Class Creation */
         .code-display-box {
             margin: 18px 0;
@@ -364,11 +408,144 @@
             color: #cdebd9;
         }
 
+        /* ===== PRIVACY, ETHICS & TERMS MODAL ===== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(13, 39, 29, 0.52);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .legal-modal {
+            width: 100%;
+            max-width: 520px;
+            max-height: 88svh;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 60px rgba(10, 48, 34, 0.26);
+            overflow: hidden;
+            animation: modalPop 0.2s ease;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .legal-header {
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid var(--line);
+            background: #fafdfb;
+        }
+
+        .legal-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .legal-header h3 {
+            margin: 0;
+            font: 800 18px/1.2 'Manrope', sans-serif;
+            color: var(--text);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 10px;
+            background: var(--soft-green);
+            color: var(--primary-dark);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .legal-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .legal-body h4 {
+            margin: 14px 0 5px;
+            font: 800 14px/1.3 'Manrope', sans-serif;
+            color: var(--primary-dark);
+        }
+
+        .legal-body h4:first-child { margin-top: 0; }
+
+        .legal-body p {
+            margin: 0 0 10px;
+            color: #364e45;
+        }
+
+        .legal-body ul {
+            margin: 0 0 12px;
+            padding-left: 18px;
+            color: #364e45;
+        }
+
+        .legal-body li { margin-bottom: 5px; }
+
+        .ra-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            margin-bottom: 10px;
+            border-radius: 999px;
+            background: var(--soft-green);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .legal-footer-bar {
+            padding: 14px 20px;
+            border-top: 1px solid var(--line);
+            background: #fafdfb;
+            display: flex;
+            gap: 10px;
+        }
+
+        .legal-footer-bar button { margin-top: 0; }
+
         @media (max-width: 480px) {
             body { padding: 14px 12px; }
             .auth-card { padding: 24px 18px; border-radius: 20px; }
             h2 { font-size: 21px; }
             .code-display-box strong { font-size: 22px; }
+
+            .modal-backdrop { align-items: flex-end; padding: 0; }
+            .legal-modal {
+                max-width: 100%;
+                max-height: 90svh;
+                border-radius: 22px 22px 0 0;
+                animation: slideUp 0.22s ease;
+            }
+            .legal-footer-bar { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+            @keyframes slideUp {
+                from { transform: translateY(100%); }
+                to { transform: translateY(0); }
+            }
         }
     </style>
 </head>
@@ -406,6 +583,11 @@
 
             <div class="toggle-text">
                 New to Tala Fund? <a id="showSignup">Join or create a class</a>
+            </div>
+
+            <div class="legal-footer">
+                <a id="openPrivacyFromLogin">Privacy &amp; Research Ethics</a> &nbsp;•&nbsp;
+                <a id="openTermsFromLogin">Terms of Use</a>
             </div>
         </section>
 
@@ -455,11 +637,23 @@
                 <label class="check-card" for="includeTreasurerCheckbox">
                     <input type="checkbox" id="includeTreasurerCheckbox" checked>
                     <span>
-                        Include me in class fund collections
+                        <strong class="check-title">Include me in class fund collections</strong>
                         <small>Adds your own record to the Class Roster so your dues are tracked with everyone else.</small>
                     </span>
                 </label>
             </div>
+
+            <!-- REQUIRED INFORMED CONSENT CHECKBOX -->
+            <label class="check-card consent-card" for="consentCheckbox">
+                <input type="checkbox" id="consentCheckbox">
+                <span>
+                    I have read and agree to the
+                    <button type="button" class="inline-link" id="openPrivacyFromSignup">Privacy &amp; Research Ethics Notice</button>
+                    and
+                    <button type="button" class="inline-link" id="openTermsFromSignup">Terms of Use</button>,
+                    and I voluntarily consent to participate and have my class fund records processed in compliance with RA 10173.
+                </span>
+            </label>
 
             <button id="signupBtn" class="btn-primary">Request Access</button>
             <div id="signupMessage" class="banner"></div>
@@ -503,6 +697,89 @@
         </section>
     </div>
 
+    <!-- MODAL: PRIVACY, RESEARCH ETHICS & TERMS OF USE -->
+    <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+        <div class="legal-modal">
+            <div class="legal-header">
+                <div class="legal-header-top">
+                    <h3 id="legalModalTitle">Consent, Privacy &amp; Terms</h3>
+                    <button type="button" class="modal-close" id="closeLegalModalBtn" aria-label="Close">×</button>
+                </div>
+                <div class="segmented" style="margin-bottom:0;" role="tablist">
+                    <button type="button" id="legalTabPrivacy" class="seg-btn active" role="tab" aria-selected="true">Privacy &amp; Ethics</button>
+                    <button type="button" id="legalTabTerms" class="seg-btn" role="tab" aria-selected="false">Terms of Use</button>
+                </div>
+            </div>
+
+            <div class="legal-body">
+                <!-- TAB 1: PRIVACY & CHAPTER 3 RESEARCH ETHICS -->
+                <div id="legalPanelPrivacy">
+                    <span class="ra-pill">RA 10173 • Data Privacy Act of 2012</span>
+
+                    <h4>1. Purpose &amp; Voluntary Participation</h4>
+                    <p>
+                        Tala Fund is the Web-Based Micro-Accounting Ledger System developed for classroom fund tracking and evaluated in the Senior High School quantitative study <em>"A Comparative Analysis of Ledger Systems Versus Traditional Fund Management Practices."</em>
+                        Your participation is strictly voluntary and free from coercion. You are not obliged to participate, and you may decline or withdraw at any time for any reason without penalty.
+                    </p>
+
+                    <h4>2. Information Collected &amp; Class Visibility</h4>
+                    <p>To run your class ledger, the system stores your full name, email address, class membership, contribution balances, payment/expense logs, and optional receipt images:</p>
+                    <ul>
+                        <li><strong>Class Treasurer &amp; Auditor:</strong> Can view the full class roster, member balances, pending join requests, and receipts to manage and verify funds.</li>
+                        <li><strong>Approved Classmates:</strong> Can view their own personal balance along with the class's General Fund History (collections, expenses, assets, receipts, and officer handover logs) to promote transparency.</li>
+                        <li><strong>Cloud Hosting:</strong> Account credentials and ledger data are stored on Google Firebase; uploaded receipt images are stored on Cloudinary.</li>
+                    </ul>
+
+                    <h4>3. Strict Confidentiality &amp; Research Anonymity</h4>
+                    <p>
+                        In strict adherence to Republic Act No. 10173 (Data Privacy Act of 2012), all collected information is treated with strict confidentiality and used solely for classroom fund management and academic research purposes.
+                        For the study's evaluation phase, printed survey questionnaires do <strong>not</strong> collect your name or any personally identifiable information, ensuring responses cannot be linked back to you. Both participant identities and the research locale are kept fully anonymized in all research reports, which are upheld with honesty, accuracy, and freedom from plagiarism or misconduct.
+                    </p>
+
+                    <h4>4. Potential Risks &amp; Harm Minimization</h4>
+                    <p>
+                        Using an online ledger involves minor practical risks such as reliance on internet/device access, manual data-entry mistakes by class officers, and visibility of class payment logs among approved classmates. To minimize any harm or unauthorized access, classes are restricted by private Join Codes, Treasurer approval, and strict role-based database security rules.
+                    </p>
+
+                    <h4>5. Data Retention &amp; Secure Disposal</h4>
+                    <p>
+                        In accordance with the study's data-handling protocol, physical survey questionnaires and associated digital research records are securely stored and retained for <strong>one (1) month</strong> following the final defense and approval of the study for verification purposes. After this retention period, all physical copies are permanently shredded and corresponding digital research records are permanently deleted. Class Treasurers may also remove members or permanently delete their class ledger at any time.
+                    </p>
+                </div>
+
+                <!-- TAB 2: TERMS OF USE -->
+                <div id="legalPanelTerms" class="hidden">
+                    <h4>1. Digital Recordkeeping Tool Only</h4>
+                    <p>
+                        Tala Fund is strictly a micro-accounting and fund-tracking ledger. It is <strong>not</strong> a bank, e-wallet, or payment processor and does not hold, transfer, or insure actual money.
+                    </p>
+
+                    <h4>2. Role Responsibilities &amp; Accountability</h4>
+                    <ul>
+                        <li><strong>Treasurer:</strong> Responsible for safeguarding physical classroom cash, verifying actual collections and expenses, accurately recording entries, and transferring the Treasurer role when class officers change.</li>
+                        <li><strong>Auditor:</strong> Holds read-only access to the class roster, receipts, approval logs, and audit trail for independent verification without altering financial entries.</li>
+                        <li><strong>Students:</strong> Responsible for keeping their login credentials and Class Join Code private within their section and promptly reporting any balance discrepancy to their class officers.</li>
+                    </ul>
+
+                    <h4>3. Acceptable Use &amp; Uploads</h4>
+                    <p>
+                        Receipt uploads must contain only legitimate proof of payment or purchase (e.g., official receipts, store slips, or e-wallet confirmations). Users must not upload government IDs, sensitive personal documents, or inappropriate images.
+                    </p>
+
+                    <h4>4. Limitation of Liability</h4>
+                    <p>
+                        The student researchers and developers provide Tala Fund on an "as-is" basis for educational and classroom recordkeeping use and are not liable for missing physical cash, unrecorded transactions, or disputes arising from classroom fund handling.
+                    </p>
+                </div>
+            </div>
+
+            <div class="legal-footer-bar">
+                <button type="button" class="btn-secondary" id="closeLegalFooterBtn" style="flex:1;">Close</button>
+                <button type="button" class="btn-primary" id="acceptLegalBtn" style="flex:1.4;">I Understand &amp; Agree</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Firebase SDKs (Modular v12.18.0) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
@@ -521,6 +798,8 @@
             getDoc,
             doc
         } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+        const CONSENT_VERSION = "2026-12-v1";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAQ9fAP2-LVfbg7k32_furBaiMTCRXNG5I",
@@ -550,9 +829,18 @@
         const signupSubtext = document.getElementById("signupSubtext");
         const signupBtn = document.getElementById("signupBtn");
         const joinCodeInput = document.getElementById("joinCodeInput");
+        const consentCheckbox = document.getElementById("consentCheckbox");
 
         const resetEmailInput = document.getElementById("resetEmail");
         const sendResetBtn = document.getElementById("sendResetBtn");
+
+        // Legal Modal Elements
+        const legalModal = document.getElementById("legalModal");
+        const legalTabPrivacy = document.getElementById("legalTabPrivacy");
+        const legalTabTerms = document.getElementById("legalTabTerms");
+        const legalPanelPrivacy = document.getElementById("legalPanelPrivacy");
+        const legalPanelTerms = document.getElementById("legalPanelTerms");
+        const acceptLegalBtn = document.getElementById("acceptLegalBtn");
 
         let signupMode = "join"; // "join" | "create"
         let generatedCodeForCopy = "";
@@ -570,6 +858,57 @@
             el.textContent = "";
         }
 
+        // Legal Modal Controls
+        function setLegalTab(tab) {
+            const isPrivacy = tab === "privacy";
+            legalTabPrivacy.classList.toggle("active", isPrivacy);
+            legalTabPrivacy.setAttribute("aria-selected", String(isPrivacy));
+            legalTabTerms.classList.toggle("active", !isPrivacy);
+            legalTabTerms.setAttribute("aria-selected", String(!isPrivacy));
+            legalPanelPrivacy.classList.toggle("hidden", !isPrivacy);
+            legalPanelTerms.classList.toggle("hidden", isPrivacy);
+            document.querySelector(".legal-body").scrollTop = 0;
+        }
+
+        function openLegalModal(tab = "privacy", showAcceptButton = false) {
+            setLegalTab(tab);
+            acceptLegalBtn.classList.toggle("hidden", !showAcceptButton);
+            legalModal.classList.add("open");
+        }
+
+        function closeLegalModal() {
+            legalModal.classList.remove("open");
+        }
+
+        legalTabPrivacy.addEventListener("click", () => setLegalTab("privacy"));
+        legalTabTerms.addEventListener("click", () => setLegalTab("terms"));
+        document.getElementById("closeLegalModalBtn").addEventListener("click", closeLegalModal);
+        document.getElementById("closeLegalFooterBtn").addEventListener("click", closeLegalModal);
+        legalModal.addEventListener("click", (e) => {
+            if (e.target === legalModal) closeLegalModal();
+        });
+
+        acceptLegalBtn.addEventListener("click", () => {
+            consentCheckbox.checked = true;
+            closeLegalModal();
+        });
+
+        // Open Legal Modal from Sign In (passive info) or Sign Up (with Agree button)
+        document.getElementById("openPrivacyFromLogin").addEventListener("click", () => openLegalModal("privacy", false));
+        document.getElementById("openTermsFromLogin").addEventListener("click", () => openLegalModal("terms", false));
+
+        document.getElementById("openPrivacyFromSignup").addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openLegalModal("privacy", true);
+        });
+        document.getElementById("openTermsFromSignup").addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openLegalModal("terms", true);
+        });
+
+        // Mode Switcher
         function setSignupMode(mode) {
             signupMode = mode;
             const isCreate = mode === "create";
@@ -664,6 +1003,10 @@
                 showBanner("signupMessage", "Password must be at least 6 characters.", "error");
                 return;
             }
+            if (!consentCheckbox.checked) {
+                showBanner("signupMessage", "Please read and accept the Privacy & Research Ethics Notice and Terms of Use to continue.", "error");
+                return;
+            }
 
             signupBtn.disabled = true;
 
@@ -719,7 +1062,7 @@
                         date_added: now
                     });
 
-                    // 5. Save Treasurer user profile (no admin role)
+                    // 5. Save Treasurer user profile with timestamped consent record
                     await setDoc(doc(db, "users", user.uid), {
                         name: name,
                         email: email,
@@ -727,6 +1070,9 @@
                         classId: classId,
                         studentId: studentRef.id,
                         approved: true,
+                        consentAccepted: true,
+                        consentAcceptedAt: now,
+                        consentVersion: CONSENT_VERSION,
                         createdAt: now
                     });
 
@@ -777,6 +1123,7 @@
 
                     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                     const user = userCredential.user;
+                    const now = new Date().toISOString();
 
                     await setDoc(doc(db, "signupRequests", user.uid), {
                         name: name,
@@ -785,7 +1132,10 @@
                         requestedClass: joinCode,
                         className: classData.name || joinCode,
                         status: "pending",
-                        submittedAt: new Date().toISOString()
+                        consentAccepted: true,
+                        consentAcceptedAt: now,
+                        consentVersion: CONSENT_VERSION,
+                        submittedAt: now
                     });
 
                     // Sign out immediately until Treasurer approves
@@ -796,6 +1146,7 @@
                     document.getElementById("signupEmail").value = "";
                     document.getElementById("signupPassword").value = "";
                     joinCodeInput.value = "";
+                    consentCheckbox.checked = false;
 
                     signupSection.classList.add("hidden");
                     loginSection.classList.remove("hidden");

@@ -2,474 +2,1655 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- STRICT MOBILE VIEWPORT LOCK -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ledger Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tala Fund — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2c3e50;
-            --secondary: #3498db;
-            --success: #27ae60;
-            --danger: #e74c3c;
-            --warning: #f39c12;
-            --bg: #f4f7f6;
-            --card-bg: #ffffff;
-            --text-main: #333333;
-            --text-light: #7f8c8d;
-            --border: #eaeded;
+            --primary: #176b4d;
+            --primary-dark: #0e5139;
+            --primary-mid: #25845f;
+            --secondary: #39a96b;
+            --success: #249259;
+            --danger: #d65454;
+            --warning: #c88524;
+            --bg: #f4faf7;
+            --surface: #ffffff;
+            --soft-green: #eaf7f0;
+            --mint: #f2fbf6;
+            --text-main: #183229;
+            --text-light: #6a8077;
+            --border: #dfece5;
+            --shadow-sm: 0 4px 18px rgba(23, 107, 77, 0.06);
+            --shadow-md: 0 14px 34px rgba(23, 107, 77, 0.11);
+            --radius: 18px;
+            --sidebar-w: 272px;
+            --bottom-nav-h: 68px;
         }
 
-        /* GLOBAL BOX-SIZING TO PREVENT WIDTH OVERFLOW */
-        *, *::before, *::after {
-            box-sizing: border-box;
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at 86% 0%, rgba(57, 169, 107, 0.11), transparent 24rem),
+                radial-gradient(circle at 0% 100%, rgba(23, 107, 77, 0.06), transparent 20rem),
+                var(--bg);
+            overflow-x: hidden;
         }
 
-        body { 
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
-            background-color: var(--bg); 
-            color: var(--text-main); 
-            margin: 0; 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 100vh;
-            overflow-x: hidden; /* Prevent horizontal scrolling on the main window */
+        .hidden { display: none !important; }
+
+        /* ===== DESKTOP SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            background:
+                radial-gradient(circle at 80% 8%, rgba(116, 227, 168, 0.12), transparent 12rem),
+                linear-gradient(180deg, #104f39 0%, #0b3f2d 100%);
+            box-shadow: 10px 0 34px rgba(10, 63, 45, 0.14);
+            z-index: 40;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 8px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            color: #d6ffe7;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand strong {
+            display: block;
+            font: 800 18px/1.1 'Manrope', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand span {
+            font-size: 11px;
+            color: #b7dcc8;
+            letter-spacing: 0.04em;
+        }
+
+        .sidebar-profile {
+            padding: 12px 13px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            margin-bottom: 18px;
+        }
+
+        .sidebar-profile .user-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            margin: 0 0 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             width: 100%;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 13px;
+            background: transparent;
+            color: #c6e2d3;
+            font: 600 14px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
-        
-        /* Mobile Topbar */
-        .mobile-topbar { display: none; background-color: var(--primary); color: white; padding: 15px 20px; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .mobile-topbar h2 { margin: 0; font-size: 20px; font-weight: 600; }
-        .menu-toggle { background: none; border: none; color: white; font-size: 26px; cursor: pointer; padding: 0; }
 
-        /* Sidebar */
-        .sidebar { width: 260px; background-color: var(--primary); color: white; height: 100vh; padding: 20px; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; z-index: 105; transition: transform 0.3s ease; overflow-y: auto; }
-        .sidebar h2 { margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; font-size: 22px; }
-        .sidebar p { font-size: 14px; color: #bdc3c7; margin-bottom: 25px; }
-        
-        .nav-btn { width: 100%; padding: 14px 16px; margin-bottom: 8px; background-color: transparent; color: #bdc3c7; border: none; border-radius: 8px; cursor: pointer; text-align: left; font-size: 15px; font-weight: 500; transition: 0.2s; }
-        .nav-btn:hover { background-color: rgba(255,255,255,0.05); color: white; }
-        .nav-btn.active { background-color: var(--secondary); color: white; font-weight: 600; box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3); }
+        .nav-btn .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-        .sidebar .logout-btn { margin-top: auto; background-color: var(--danger); color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; }
-        .sidebar .logout-btn:hover { background-color: #c0392b; }
-        
-        /* Overlay for mobile sidebar */
-        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 104; }
+        .nav-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #43b978, #2f9c64);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+        }
 
-        /* Main Content */
-        .main-content { margin-left: 260px; flex-grow: 1; padding: 30px; width: calc(100% - 260px); overflow-x: hidden; }
-        .header { display: flex; flex-direction: column; margin-bottom: 30px; border-bottom: 2px solid var(--border); padding-bottom: 15px; }
-        .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+        .pending-pill {
+            display: none;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: #e25555;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+        }
 
-        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .pending-pill.show { display: inline-flex; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .code-chip-dark {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px dashed rgba(183, 236, 206, 0.4);
+            background: rgba(255, 255, 255, 0.06);
+            color: #dff8ea;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            transition: background 0.15s;
+        }
+
+        .code-chip-dark:hover { background: rgba(255, 255, 255, 0.12); }
+
+        .sidebar-action {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font: 700 13.5px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .sidebar-action:hover { background: rgba(255, 255, 255, 0.16); }
+        .sidebar-action.danger {
+            background: rgba(214, 84, 84, 0.22);
+            border-color: rgba(214, 84, 84, 0.4);
+            color: #ffd8d8;
+        }
+        .sidebar-action.danger:hover { background: #c54848; color: #fff; }
+
+        /* ===== MOBILE TOPBAR & BOTTOM NAV ===== */
+        .mobile-topbar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 35;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mobile-top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .mobile-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 16px;
+            background: linear-gradient(145deg, #3fb473, var(--primary));
+            flex-shrink: 0;
+        }
+
+        .mobile-title-wrap { min-width: 0; }
+        .mobile-title-wrap strong {
+            display: block;
+            font: 800 15.5px/1.15 'Manrope', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mobile-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--mint);
+            color: var(--primary-dark);
+            font: 700 12px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        .icon-pill-btn.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+        .icon-pill-btn.icon-only { padding: 8px; background: #fff; color: var(--text-main); }
+
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 24px rgba(16, 79, 57, 0.08);
+        }
+
+        .bottom-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .bnav-btn {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 4px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-light);
+            font: 700 11px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        .bnav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+        .bnav-btn.active { color: var(--primary); background: var(--soft-green); }
+
+        .bnav-badge {
+            display: none;
+            position: absolute;
+            top: 3px;
+            right: calc(50% - 18px);
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+        }
+        .bnav-badge.show { display: inline-flex; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            width: calc(100% - var(--sidebar-w));
+            padding: 28px 32px 48px;
+            max-width: 1320px;
+        }
+
+        .desktop-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .desktop-header h1 {
+            margin: 0;
+            font: 800 28px/1.15 'Manrope', sans-serif;
+            letter-spacing: -0.04em;
+        }
+
+        .desktop-header h1::before {
+            content: '✦';
+            color: var(--secondary);
+            font-size: 0.72em;
+            margin-right: 9px;
+        }
+
+        .header-sub {
+            margin: 4px 0 0;
+            font-size: 13.5px;
+            color: var(--text-light);
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.22s ease; }
         .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Grids & Cards */
-        .grid-container { display: grid; grid-template-columns: 1fr 2fr; gap: 25px; align-items: start; }
-        .card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid var(--border); max-width: 100%; }
-        .card h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; font-size: 18px; }
-        
-        /* Inputs & Buttons */
-        input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid #dcdcdc; border-radius: 8px; font-size: 15px; font-family: inherit; transition: border 0.2s; }
-        input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); }
-        
-        button { font-family: inherit; transition: 0.2s ease; }
-        .card button { width: 100%; padding: 14px; background-color: var(--success); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px rgba(39, 174, 96, 0.2); }
-        .card button:hover { background-color: #2ecc71; transform: translateY(-1px); }
-        .card .btn-red { background-color: var(--danger); box-shadow: 0 4px 6px rgba(231, 76, 60, 0.2); }
-        .card .btn-red:hover { background-color: #c0392b; }
-        .status-msg { margin-top: 15px; font-size: 14px; display: none; font-weight: 500; padding: 10px; border-radius: 6px; background: #f8f9fa; }
+        /* ===== ROLE BADGES ===== */
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
 
-        /* Responsive Table Wrapper */
-        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; display: block; }
-        table { width: 100%; border-collapse: collapse; min-width: 500px; font-size: 14px; }
-        th, td { padding: 14px 15px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background-color: #f8f9fa; color: var(--text-light); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
-        td { color: var(--text-main); }
-        tr:hover td { background-color: #fafbfc; }
-        
-        .balance-due { font-weight: 700; color: var(--danger); }
-        .receipt-link { color: var(--secondary); text-decoration: none; font-weight: 600; font-size: 13px; }
+        .role-treasurer { background: #d6f5e3; color: #126242; }
+        .role-auditor { background: #fff0d6; color: #9c610d; }
+        .role-student { background: #e8f0ec; color: #4b655a; }
+
+        .sidebar-profile .role-treasurer { background: rgba(114, 232, 166, 0.2); color: #bdf6d6; }
+        .sidebar-profile .role-auditor { background: rgba(255, 206, 118, 0.2); color: #ffe0a3; }
+        .sidebar-profile .role-student { background: rgba(255, 255, 255, 0.14); color: #d8ece1; }
+
+        /* ===== HERO BALANCE CARD ===== */
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            padding: 24px;
+            color: #fff;
+            background:
+                radial-gradient(circle at 92% 14%, rgba(124, 240, 174, 0.22), transparent 16rem),
+                linear-gradient(135deg, #135d42 0%, #0d4531 100%);
+            box-shadow: 0 18px 36px rgba(14, 81, 57, 0.20);
+            margin-bottom: 16px;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .hero-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #b7e4cc;
+            margin-bottom: 6px;
+        }
+
+        .hero-amount {
+            font: 800 clamp(30px, 5vw, 40px)/1.05 'Manrope', sans-serif;
+            letter-spacing: -0.04em;
+            margin: 0;
+        }
+
+        .hero-amount.negative { color: #ffb3b3; }
+
+        .personal-chip {
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .personal-chip small {
+            display: block;
+            font-size: 10.5px;
+            color: #c2e8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .personal-chip strong {
+            font: 800 15px/1.2 'Manrope', sans-serif;
+            color: #fff;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .hero-metric {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+            padding: 11px 12px;
+        }
+
+        .hero-metric span {
+            display: block;
+            font-size: 11px;
+            color: #bfe4d0;
+            margin-bottom: 4px;
+        }
+
+        .hero-metric strong {
+            font: 700 16px/1.15 'Manrope', sans-serif;
+            color: #fff;
+        }
+
+        /* ===== QUICK ACTION ROW ===== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .q-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 12px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font: 700 13.5px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s;
+        }
+
+        .q-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: #b9dec9;
+        }
+
+        .q-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .q-icon.green { background: #e3f7ec; color: #19794c; }
+        .q-icon.red { background: #fdeaea; color: #c74747; }
+        .q-icon.teal { background: #e2f4f2; color: #167670; }
+
+        /* ===== CARDS & ACCORDION ===== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font: 800 17px/1.2 'Manrope', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .card-header h3::after {
+            content: '✦';
+            margin-left: 6px;
+            font-size: 0.68em;
+            color: #77c997;
+        }
+
+        .accordion-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--text-main);
+            cursor: pointer;
+            font: 800 16px/1.2 'Manrope', sans-serif;
+        }
+
+        .accordion-chevron {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: var(--mint);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        .accordion-btn[aria-expanded="true"] .accordion-chevron { transform: rotate(180deg); }
+
+        .accordion-body {
+            display: none;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .accordion-body.open { display: block; }
+
+        .recon-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #dcebe2;
+            font-size: 14px;
+        }
+
+        .recon-row.total {
+            border-bottom: none;
+            border-top: 2px solid #d5e8de;
+            margin-top: 4px;
+            padding-top: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        /* ===== TOOLBAR: SEARCH + CHIPS ===== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 14px 10px 36px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #fafdfb;
+            font: 500 14px/1 'DM Sans', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            min-height: 42px;
+        }
+
+        .search-wrap input:focus {
+            outline: none;
+            border-color: #44b77a;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(57, 169, 107, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .chip-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            border: 1px solid var(--border);
+            background: #f8fcf9;
+            color: var(--text-light);
+            padding: 8px 13px;
+            border-radius: 999px;
+            font: 700 12.5px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== RESPONSIVE LIST (DESKTOP TABLE -> MOBILE CARDS) ===== */
+        .list-table {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-header {
+            display: grid;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: #f3faf6;
+            color: var(--text-light);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .list-row {
+            display: grid;
+            gap: 12px;
+            align-items: center;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #fff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .list-row:hover {
+            border-color: #c7e2d3;
+            box-shadow: 0 6px 16px rgba(23, 107, 77, 0.05);
+        }
+
+        .roster-grid { grid-template-columns: 2fr 1fr auto; }
+        .expense-grid { grid-template-columns: 0.9fr 1.2fr 1.6fr 0.9fr 0.8fr 1fr auto; }
+        .history-grid { grid-template-columns: 0.9fr 1.1fr 1.2fr 1.8fr 1fr 0.9fr; }
+        .pending-grid { grid-template-columns: 1.4fr 1.5fr 0.9fr auto; }
+        .approval-hist-grid { grid-template-columns: 1.3fr 1.4fr 0.9fr 1.1fr 0.9fr; }
+
+        .member-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .status-dot.paid { background: var(--success); }
+        .status-dot.unpaid { background: var(--danger); }
+
+        .member-meta { min-width: 0; }
+        .member-name {
+            font-weight: 700;
+            font-size: 14.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .member-sub {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .amount-positive { color: var(--success); font-weight: 800; }
+        .amount-negative { color: var(--danger); font-weight: 800; }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 10px;
+            font: 700 12.5px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn-sm:active { transform: scale(0.97); }
+        .btn-sm.pay { background: var(--primary); color: #fff; }
+        .btn-sm.approve { background: var(--success); color: #fff; }
+        .btn-sm.danger { background: #fdecec; color: var(--danger); border: 1px solid #f5cece; }
+        .btn-sm.ghost { background: #f2f7f4; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-sm.kebab {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            background: #f4f9f6;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            font-size: 17px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge.receipt { background: #e3f7ec; color: #146a44; }
+        .badge.expense { background: #fdecec; color: #b93d3d; }
+        .badge.asset { background: #e1f3f5; color: #166a78; }
+        .badge.audit { background: #f3ecfd; color: #6436a6; }
+        .badge.exempt { background: #f1f3f2; color: #6c7c75; font-size: 10px; }
+
+        .receipt-link {
+            color: var(--primary-mid);
+            font-weight: 700;
+            font-size: 12.5px;
+            text-decoration: none;
+        }
         .receipt-link:hover { text-decoration: underline; }
 
-        /* Small Action Buttons */
-        .btn-small { padding: 6px 12px; font-size: 12px; margin-right: 5px; margin-bottom: 5px; border: none; border-radius: 6px; cursor: pointer; color: white; display: inline-block; width: auto !important; font-weight: 600; box-shadow: none !important; }
-        .btn-edit { background-color: var(--warning) !important; }
-        .btn-del { background-color: var(--danger) !important; }
-        .btn-pay { background-color: var(--secondary) !important; }
-        .btn-approve { background-color: var(--success) !important; }
-
-        /* Modals */
-        .modal { display: none; position: fixed; z-index: 110; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
-        .modal-content { background-color: white; margin: 15vh auto; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .modal-content h3 { margin-top: 0; color: var(--primary); font-size: 20px; }
-        .modal-buttons { display: flex; gap: 15px; margin-top: 20px; }
-        .modal-buttons button { padding: 14px; flex: 1; border: none; border-radius: 8px; cursor: pointer; color: white; font-weight: bold; font-size: 15px; }
-        .btn-confirm { background-color: var(--secondary); }
-        .btn-cancel { background-color: #95a5a6; }
-
-        /* Summary Dashboard Grid */
-        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px; width: 100%; }
-        .summary-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border); border-left: 5px solid var(--secondary); }
-        .summary-card span { display: block; color: var(--text-light); font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
-        .summary-card strong { font-size: 24px; color: var(--primary); font-weight: 700; }
-        
-        .helper-text { color: var(--text-light); font-size: 13px; margin-top: -10px; margin-bottom: 15px; line-height: 1.5; }
-        .card-heading-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-        .card-heading-row h3 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
-        .secondary-btn { width: auto !important; background: #95a5a6 !important; padding: 8px 16px !important; box-shadow: none !important; }
-
-        .reconciliation { display: grid; gap: 12px; }
-        .reconciliation > div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #e0e0e0; font-size: 15px; }
-        .reconciliation .recon-total { border-bottom: none; border-top: 2px solid var(--primary); margin-top: 5px; padding-top: 15px; font-size: 18px; font-weight: bold; }
-        .amount-positive { color: var(--success); font-weight: 700; }
-        .amount-negative { color: var(--danger); font-weight: 700; }
-        
-        .badge { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 11px; background: #f0f3f4; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-role { background-color: var(--secondary); color: white; }
-
-        .file-label { display: block; font-size: 14px; font-weight: 600; color: var(--text-main); margin: 15px 0 8px; }
-        .file-label input[type="file"] { display: block; margin-top: 10px; font-size: 14px; width: 100%; }
-        .receipt-preview { min-height: 20px; margin: 10px 0 15px; color: var(--text-light); font-size: 13px; }
-        .receipt-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); vertical-align: middle; }
-
-        /* Media Queries for Mobile Responsiveness */
-        @media (max-width: 1024px) {
-            .grid-container { grid-template-columns: 1fr; }
-            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        .receipt-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            vertical-align: middle;
         }
-        
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--text-light);
+            font-size: 14px;
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            background: #fafdfb;
+        }
+
+        /* ===== PERSONAL BALANCE CARD (STUDENT VIEW) ===== */
+        .student-balance-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 20px;
+            border-radius: var(--radius);
+            background: #fff;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+        }
+
+        .student-balance-card h3 { margin: 0 0 4px; font: 800 15px/1.2 'Manrope', sans-serif; color: var(--text-light); }
+        .student-balance-card .big-bal { margin: 0; font: 800 30px/1.1 'Manrope', sans-serif; letter-spacing: -0.03em; }
+
+        /* ===== MODALS & MOBILE BOTTOM SHEETS ===== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(13, 39, 29, 0.50);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90svh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(10, 48, 34, 0.26);
+            animation: sheetPop 0.2s ease;
+        }
+
+        @keyframes sheetPop {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .sheet-handle {
+            display: none;
+            width: 40px;
+            height: 4px;
+            border-radius: 99px;
+            background: #d7e5dd;
+            margin: -6px auto 16px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font: 800 19px/1.2 'Manrope', sans-serif;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            background: #f2f7f4;
+            color: var(--text-main);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .form-label {
+            display: block;
+            margin: 10px 0 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .form-input {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #fbfefc;
+            color: var(--text-main);
+            font: 500 14.5px/1.2 'DM Sans', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #44b77a;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(57, 169, 107, 0.12);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-full {
+            flex: 1;
+            min-height: 46px;
+            border: none;
+            border-radius: 12px;
+            font: 700 14px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        .btn-full.primary { background: linear-gradient(135deg, #2f9e65, var(--primary)); color: #fff; }
+        .btn-full.danger { background: linear-gradient(135deg, #e06161, #c64545); color: #fff; }
+        .btn-full.cancel { background: #edf3f0; color: var(--text-main); }
+        .btn-full:disabled { opacity: 0.6; cursor: wait; }
+
+        .sheet-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sheet-menu-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: #fbfefc;
+            color: var(--text-main);
+            font: 700 14px/1.2 'DM Sans', sans-serif;
+            cursor: pointer;
+            text-align: left;
+        }
+        .sheet-menu-btn:hover { background: var(--mint); border-color: #c2e2d0; }
+        .sheet-menu-btn.warn { background: #fff9ef; border-color: #f3dfb8; color: #8c5508; }
+        .sheet-menu-btn.danger { background: #fef2f2; border-color: #f4d0d0; color: var(--danger); }
+
+        .sheet-menu-btn small {
+            display: block;
+            font-weight: 500;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+
+        .status-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--soft-green);
+            color: var(--primary-dark);
+        }
+
+        .receipt-preview {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #143629;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 120;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ===== MOBILE RESPONSIVENESS ===== */
+        .m-label { display: none; font-size: 11px; color: var(--text-light); font-weight: 700; text-transform: uppercase; margin-right: 6px; }
+
+        @media (max-width: 960px) {
+            .expense-grid, .history-grid { grid-template-columns: 1fr; gap: 6px; }
+            .list-header.expense-grid, .list-header.history-grid { display: none; }
+            .m-label { display: inline; }
+        }
+
         @media (max-width: 768px) {
+            .sidebar, .desktop-header { display: none; }
             .mobile-topbar { display: flex; }
-            .sidebar { transform: translateX(-100%); width: 280px; }
-            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 25px rgba(0,0,0,0.3); }
-            .sidebar-overlay.show { display: block; }
-            
-            .main-content { margin-left: 0; width: 100%; padding: 15px; }
-            .summary-grid { grid-template-columns: 1fr 1fr; gap: 15px; }
-            .card { padding: 15px; }
-            .header h1 { font-size: 20px; }
-            .summary-card { padding: 15px; }
-            .summary-card strong { font-size: 20px; }
-        }
+            .bottom-nav { display: block; }
 
-        @media (max-width: 480px) {
-            .summary-grid { grid-template-columns: 1fr; }
-            .modal-content { width: 95%; padding: 20px; margin: 10vh auto; }
-            .modal-buttons { flex-direction: column; }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 14px 14px calc(var(--bottom-nav-h) + 28px + env(safe-area-inset-bottom));
+            }
+
+            .hero-card { padding: 20px 18px; border-radius: 20px; }
+            .hero-metrics { gap: 8px; }
+            .hero-metric { padding: 10px 9px; }
+            .hero-metric strong { font-size: 14px; }
+
+            .quick-actions { gap: 8px; }
+            .q-btn { flex-direction: column; padding: 12px 8px; gap: 6px; font-size: 12px; text-align: center; }
+
+            .card { padding: 16px; border-radius: 16px; }
+            .list-header { display: none; }
+
+            .roster-grid {
+                grid-template-columns: 1fr auto;
+                row-gap: 10px;
+            }
+            .roster-grid .balance-col {
+                grid-column: 1 / 2;
+                font-size: 16px;
+            }
+            .roster-grid .row-actions {
+                grid-column: 2 / 3;
+            }
+
+            .pending-grid, .approval-hist-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .pending-grid .row-actions { justify-content: flex-start; margin-top: 6px; }
+            .m-label { display: inline; }
+
+            /* Slide-up bottom sheets on mobile */
+            .modal-backdrop {
+                align-items: flex-end;
+                padding: 0;
+            }
+            .modal-sheet {
+                max-width: 100%;
+                border-radius: 22px 22px 0 0;
+                padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+                animation: slideUp 0.22s ease;
+            }
+            .sheet-handle { display: block; }
+
+            @keyframes slideUp {
+                from { transform: translateY(100%); }
+                to { transform: translateY(0); }
+            }
+
+            .toast { bottom: calc(var(--bottom-nav-h) + 18px); }
         }
     </style>
 </head>
 <body>
 
-    <!-- Mobile Header -->
-    <div class="mobile-topbar">
-        <h2>Ledger App</h2>
-        <button id="menuToggle" class="menu-toggle">☰</button>
-    </div>
-
-    <!-- Background Overlay for Mobile Menu -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <div class="sidebar" id="sidebar">
-        <h2>Ledger Menu</h2>
-        <p><strong>Role:</strong> <span id="displayRole">Loading...</span></p>
-        
-        <button class="nav-btn active" id="nav-dashboard">Dashboard</button>
-        <button class="nav-btn" id="nav-cdj">CDJ (Expenses)</button>
-        <button class="nav-btn" id="nav-history">History</button>
-        <button class="nav-btn" id="nav-approvals">Approvals</button>
-        
-        <button id="logoutBtn" class="logout-btn">Log Out</button>
-        <!-- DELETE CLASS BUTTON -->
-        <button id="deleteClassBtn" class="logout-btn" style="background-color: #8b0000; margin-top: 15px; display: none;">Delete Class</button>
-    </div>
-
-    <div class="main-content">
-        <div class="header">
-            <h1><span id="displayTabTitle">Dashboard</span>: <span id="displayClass">Loading...</span></h1>
-        </div>
-
-        <!-- TAB 1: DASHBOARD -->
-        <div id="tab-dashboard" class="tab-content active">
-            <div class="summary-grid">
-                <div class="summary-card">
-                    <span>Total Funds Received</span>
-                    <strong id="summaryCollections">₱0.00</strong>
-                </div>
-                <div class="summary-card">
-                    <span>Current Cash / Assets</span>
-                    <strong id="summaryCurrentAssets">₱0.00</strong>
-                </div>
-                <div class="summary-card">
-                    <span>Total Expenses (CDJ)</span>
-                    <strong id="summaryExpenses">₱0.00</strong>
-                </div>
-                <div class="summary-card" id="summaryReceivablesCard">
-                    <span>Outstanding Balances</span>
-                    <strong id="summaryReceivables">₱0.00</strong>
-                </div>
-            </div>
-
-            <div class="grid-container">
-                <div id="treasurerControls">
-                    <div class="card">
-                        <h3>Class Fund / Asset Balance</h3>
-                        <p class="helper-text">Opening assets are added to collected cash when calculating current available funds.</p>
-                        <input type="number" id="assetAmount" placeholder="Amount (₱)" required min="0" step="0.01">
-                        <input type="text" id="assetReason" placeholder="Reason (e.g., Opening Cash, Donation)" required>
-                        <button id="addAssetBtn">Add Cash / Asset</button>
-                        <div id="assetStatus" class="status-msg"></div>
-                    </div>
-
-                    <div class="card">
-                        <h3>Declare New Collection</h3>
-                        <input type="text" id="collectionName" placeholder="e.g., Week 1 Fund" required>
-                        <input type="number" id="collectionAmount" placeholder="Amount (₱)" required min="1" step="0.01">
-                        <button id="declareCollectionBtn">Apply to All Students</button>
-                        <div id="collectionStatus" class="status-msg"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <!-- Shown only to Students -->
-                    <div class="card" id="myBalanceCard" style="display:none;">
-                        <h3>My Outstanding Balance</h3>
-                        <h2 id="myPersonalBalance" class="amount-negative" style="font-size: 36px; margin-top: 10px;">₱0.00</h2>
-                    </div>
-
-                    <!-- Shown to Treasurer / Auditor / Admin -->
-                    <div class="card" id="rosterCard">
-                        <div class="card-heading-row">
-                            <h3>Class Roster & Balances</h3>
-                            <button id="refreshDashboardBtn" class="secondary-btn">Refresh</button>
-                        </div>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Student Name</th>
-                                        <th>Balance Due</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="studentTableBody">
-                                    <tr><td colspan="3">Loading students...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h3>Fund Reconciliation</h3>
-                        <div class="reconciliation">
-                            <div><span>Opening / Added Assets</span><strong id="reconAssets">₱0.00</strong></div>
-                            <div><span>Cash Collected</span><strong id="reconCollections">₱0.00</strong></div>
-                            <div><span>Less: CDJ Expenses</span><strong id="reconExpenses">-₱0.00</strong></div>
-                            <div class="recon-total"><span>Available Cash / Assets</span><strong id="reconCurrent">₱0.00</strong></div>
-                        </div>
-                    </div>
-                </div>
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-mark">✦</div>
+            <div>
+                <strong>Tala Fund</strong>
+                <span id="sidebarClassName">Loading...</span>
             </div>
         </div>
 
-        <!-- TAB 2: HISTORY -->
-        <div id="tab-history" class="tab-content">
-            <div class="card">
-                <div class="card-heading-row">
+        <div class="sidebar-profile">
+            <p class="user-name" id="sidebarUserName">Loading...</p>
+            <span id="sidebarRoleBadge" class="role-pill role-student">STUDENT</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-btn active" data-tab="dashboard">
+                <span class="nav-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                    Home
+                </span>
+            </button>
+            <button class="nav-btn" data-tab="cdj">
+                <span class="nav-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                    Expenses
+                </span>
+            </button>
+            <button class="nav-btn" data-tab="history">
+                <span class="nav-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    History
+                </span>
+            </button>
+            <button class="nav-btn hidden" id="sidebarApprovalsBtn" data-tab="approvals">
+                <span class="nav-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                    Approvals
+                </span>
+                <span class="pending-pill" id="sidebarPendingBadge">0</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="sidebarCopyCodeBtn" class="code-chip-dark hidden" title="Copy Class Join Code">
+                <span id="sidebarJoinCode">------</span>
+                <span>Copy</span>
+            </button>
+            <button id="sidebarDeleteClassBtn" class="sidebar-action danger hidden">Delete Class</button>
+            <button id="sidebarLogoutBtn" class="sidebar-action">Log Out</button>
+        </div>
+    </aside>
+
+    <!-- MOBILE STICKY TOP HEADER -->
+    <header class="mobile-topbar">
+        <div class="mobile-top-left">
+            <div class="mobile-logo">✦</div>
+            <div class="mobile-title-wrap">
+                <strong id="mobileClassName">Loading...</strong>
+                <span id="mobileRoleBadge" class="role-pill role-student" style="margin-top:3px;">STUDENT</span>
+            </div>
+        </div>
+        <div class="mobile-top-actions">
+            <button id="mobileCopyCodeBtn" class="icon-pill-btn mono hidden" title="Copy Class Join Code">
+                <span id="mobileJoinCode">------</span>
+            </button>
+            <button id="mobileSettingsBtn" class="icon-pill-btn icon-only" title="Account & Class Options">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="desktop-header">
+            <div>
+                <h1 id="displayTabTitle">Dashboard</h1>
+                <p class="header-sub" id="desktopClassSubtitle">Loading class workspace...</p>
+            </div>
+            <button id="refreshAllBtn" class="btn-sm ghost">Refresh</button>
+        </div>
+
+        <!-- TAB 1: HOME / DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content active">
+            <!-- Hero Balance Card -->
+            <div class="hero-card">
+                <div class="hero-top">
                     <div>
-                        <h3>General Fund History</h3>
-                        <p class="helper-text">Collections, asset additions, and CDJ expenses are shown together.</p>
+                        <div class="hero-label">Available Cash / Assets</div>
+                        <p class="hero-amount" id="summaryCurrentAssets">₱0.00</p>
                     </div>
-                    <button id="refreshHistoryBtn" class="secondary-btn">Refresh</button>
+                    <div id="heroPersonalChip" class="personal-chip hidden">
+                        <small>My Balance</small>
+                        <strong id="heroPersonalBalance">₱0.00</strong>
+                    </div>
                 </div>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Type</th>
-                                <th>Person / Payee</th>
-                                <th>Particulars</th>
-                                <th>Amount</th>
-                                <th>Proof</th>
-                            </tr>
-                        </thead>
-                        <tbody id="generalHistoryTableBody">
-                            <tr><td colspan="6">Loading history...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="hero-metrics">
+                    <div class="hero-metric">
+                        <span>Total Collected</span>
+                        <strong id="summaryCollections">₱0.00</strong>
+                    </div>
+                    <div class="hero-metric">
+                        <span>Total Expenses</span>
+                        <strong id="summaryExpenses">₱0.00</strong>
+                    </div>
+                    <div class="hero-metric" id="heroReceivablesBox">
+                        <span>Outstanding</span>
+                        <strong id="summaryReceivables">₱0.00</strong>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- TAB 3: CDJ (Cash Disbursements Journal) -->
-        <div id="tab-cdj" class="tab-content">
-            <div class="grid-container">
-                <div id="cdjControls">
-                    <div class="card">
-                        <h3>Record New Expense</h3>
-                        <input type="date" id="expenseDate" required>
-                        <input type="text" id="expensePayee" placeholder="Payee (e.g., Bookstore, Janitor)" required>
-                        <input type="text" id="expenseReason" placeholder="Particulars / Reason" required>
-                        <input type="number" id="expenseAmount" placeholder="Amount Spent (₱)" required min="1" step="0.01">
-                        <label class="file-label">
-                            Receipt / Proof Image
-                            <input type="file" id="expenseReceiptImage" accept="image/*">
-                        </label>
-                        <div id="expenseReceiptPreview" class="receipt-preview">No receipt selected.</div>
-                        <button id="recordExpenseBtn" class="btn-red">Record Disbursement</button>
-                        <div id="expenseStatus" class="status-msg"></div>
-                    </div>
-                </div>
+            <!-- Treasurer Quick Action Row -->
+            <div id="quickActionsRow" class="quick-actions hidden">
+                <button class="q-btn" id="openCollectionModalBtn">
+                    <span class="q-icon green">+</span>
+                    <span>Collection</span>
+                </button>
+                <button class="q-btn" id="openExpenseQuickBtn">
+                    <span class="q-icon red">−</span>
+                    <span>Expense</span>
+                </button>
+                <button class="q-btn" id="openAssetModalBtn">
+                    <span class="q-icon teal">₱</span>
+                    <span>Add Asset</span>
+                </button>
+            </div>
 
+            <!-- Student-Only Personal Balance Card -->
+            <div id="myBalanceCard" class="student-balance-card hidden">
                 <div>
-                    <div class="card">
-                        <h3>Disbursement History</h3>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Payee</th>
-                                        <th>Particulars</th>
-                                        <th>Amount</th>
-                                        <th>Receipt</th>
-                                        <th>Bal. After</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="expenseTableBody">
-                                    <tr><td colspan="7">Loading disbursements...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
+                    <h3>My Outstanding Balance</h3>
+                    <p id="myPersonalBalance" class="big-bal amount-negative">₱0.00</p>
+                </div>
+                <span id="myBalanceBadge" class="badge receipt">All Settled</span>
+            </div>
+
+            <!-- Collapsible Fund Reconciliation -->
+            <div class="card">
+                <button type="button" class="accordion-btn" id="reconToggleBtn" aria-expanded="false">
+                    <span>Fund Reconciliation</span>
+                    <span class="accordion-chevron">▾</span>
+                </button>
+                <div class="accordion-body" id="reconAccordionBody">
+                    <div class="recon-row"><span>Opening / Added Assets</span><strong id="reconAssets">₱0.00</strong></div>
+                    <div class="recon-row"><span>Cash Collected</span><strong id="reconCollections">₱0.00</strong></div>
+                    <div class="recon-row"><span>Less: Expenses</span><strong id="reconExpenses" class="amount-negative">-₱0.00</strong></div>
+                    <div class="recon-row total"><span>Available Cash / Assets</span><strong id="reconCurrent">₱0.00</strong></div>
+                </div>
+            </div>
+
+            <!-- Class Roster (Treasurer & Auditor) -->
+            <div id="rosterCard" class="card hidden">
+                <div class="card-header">
+                    <h3>Class Roster & Balances</h3>
+                    <span id="rosterCountBadge" class="badge asset">0 members</span>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-wrap">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="rosterSearchInput" placeholder="Search classmate...">
+                    </div>
+                    <div class="chip-row" id="rosterFilterRow">
+                        <button type="button" class="chip active" data-filter="all">All</button>
+                        <button type="button" class="chip" data-filter="unpaid">With Balance</button>
+                        <button type="button" class="chip" data-filter="paid">Paid</button>
+                    </div>
+                </div>
+
+                <div class="list-table">
+                    <div class="list-header roster-grid">
+                        <span>Member</span>
+                        <span>Balance Due</span>
+                        <span style="text-align:right;">Action</span>
+                    </div>
+                    <div id="rosterListBody">
+                        <div class="empty-state">Loading roster...</div>
                     </div>
                 </div>
             </div>
-        </div>
-        
-        <!-- TAB 4: APPROVALS -->
-        <div id="tab-approvals" class="tab-content">
+        </section>
+
+        <!-- TAB 2: EXPENSES -->
+        <section id="tab-cdj" class="tab-content">
             <div class="card">
-                <h3>Pending Sign-Up Requests</h3>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Date Req.</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pendingRequestsBody">
-                            <tr><td colspan="5">Loading pending requests...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="card-header">
+                    <h3>Expense Ledger</h3>
+                    <button id="openExpenseTabBtn" class="btn-sm pay hidden">+ Record Expense</button>
+                </div>
+
+                <div class="list-table">
+                    <div class="list-header expense-grid">
+                        <span>Date</span>
+                        <span>Payee</span>
+                        <span>Particulars</span>
+                        <span>Amount</span>
+                        <span>Receipt</span>
+                        <span>Balance After</span>
+                        <span style="text-align:right;">Action</span>
+                    </div>
+                    <div id="expenseListBody">
+                        <div class="empty-state">Loading expenses...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HISTORY & AUDIT TRAIL -->
+        <section id="tab-history" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>General History & Audit Trail</h3>
+                    <button id="refreshHistoryBtn" class="btn-sm ghost">Refresh</button>
+                </div>
+
+                <div class="chip-row" id="historyFilterRow" style="margin-bottom:14px;">
+                    <button type="button" class="chip active" data-hfilter="all">All</button>
+                    <button type="button" class="chip" data-hfilter="cash_receipt">Collections</button>
+                    <button type="button" class="chip" data-hfilter="expense">Expenses</button>
+                    <button type="button" class="chip" data-hfilter="asset">Assets</button>
+                    <button type="button" class="chip" data-hfilter="audit">Role & Audit</button>
+                </div>
+
+                <div class="list-table">
+                    <div class="list-header history-grid">
+                        <span>Date</span>
+                        <span>Type</span>
+                        <span>Person / Payee</span>
+                        <span>Particulars</span>
+                        <span>Amount</span>
+                        <span>Proof</span>
+                    </div>
+                    <div id="historyListBody">
+                        <div class="empty-state">Loading history...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: APPROVALS (TREASURER ACTS, AUDITOR VIEWS) -->
+        <section id="tab-approvals" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Pending Join Requests</h3>
+                    <span id="auditorReadOnlyNote" class="badge audit hidden">Read-Only (Auditor)</span>
+                </div>
+                <div class="list-table">
+                    <div class="list-header pending-grid">
+                        <span>Name</span>
+                        <span>Email</span>
+                        <span>Requested</span>
+                        <span style="text-align:right;">Action</span>
+                    </div>
+                    <div id="pendingListBody">
+                        <div class="empty-state">Loading pending requests...</div>
+                    </div>
                 </div>
             </div>
 
             <div class="card">
-                <h3>Approval History</h3>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th>Handled By</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="approvalHistoryBody">
-                            <tr><td colspan="6">Loading history...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="card-header">
+                    <h3>Approval History</h3>
+                </div>
+                <div class="list-table">
+                    <div class="list-header approval-hist-grid">
+                        <span>Name</span>
+                        <span>Email</span>
+                        <span>Status</span>
+                        <span>Handled By</span>
+                        <span>Date</span>
+                    </div>
+                    <div id="approvalHistoryListBody">
+                        <div class="empty-state">Loading approval history...</div>
+                    </div>
                 </div>
             </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button class="bnav-btn active" data-tab="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                <span>Home</span>
+            </button>
+            <button class="bnav-btn" data-tab="cdj">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                <span>Expenses</span>
+            </button>
+            <button class="bnav-btn" data-tab="history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>History</span>
+            </button>
+            <button class="bnav-btn hidden" id="mobileApprovalsBtn" data-tab="approvals">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                <span>Approvals</span>
+                <span class="bnav-badge" id="mobilePendingBadge">0</span>
+            </button>
         </div>
+    </nav>
 
-    </div>
+    <!-- MODAL: RECEIVE PAYMENT -->
+    <div id="paymentModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Receive Payment</h3>
+                <button class="modal-close" data-close="paymentModal">×</button>
+            </div>
+            <p style="margin:0 0 4px; font-size:14px;"><strong>Member:</strong> <span id="modalStudentName"></span></p>
+            <p style="margin:0 0 12px; font-size:14px;"><strong>Current Balance:</strong> <span id="modalStudentBalance" class="amount-negative"></span></p>
 
-    <!-- Payment Modal -->
-    <div id="paymentModal" class="modal">
-        <div class="modal-content">
-            <h3>Process Payment</h3>
-            <p style="margin-bottom: 5px;"><strong>Student:</strong> <span id="modalStudentName"></span></p>
-            <p style="margin-top: 0; margin-bottom: 20px;"><strong>Current Balance:</strong> ₱<span id="modalStudentBalance"></span></p>
-            
-            <label class="file-label" style="margin-top:0;">Payment For (Fund Name)</label>
-            <input type="text" id="paymentDescription" placeholder="e.g., Festival Fund" required>
-            
-            <label class="file-label">Amount Received (₱)</label>
-            <input type="number" id="paymentInput" placeholder="Amount" required min="1">
-            
-            <label class="file-label">Upload Receipt (Optional)</label>
-            <input type="file" id="receiptImage" accept="image/*">
-            
-            <div class="modal-buttons">
-                <button id="confirmPaymentBtn" class="btn-confirm">Receive Cash</button>
-                <button id="cancelPaymentBtn" class="btn-cancel">Cancel</button>
+            <label class="form-label" for="paymentDescription">Payment For</label>
+            <input type="text" id="paymentDescription" class="form-input" placeholder="e.g., Week 1 Fund">
+
+            <label class="form-label" for="paymentInput">Amount Received (₱)</label>
+            <input type="number" id="paymentInput" class="form-input" placeholder="0.00" min="1" step="0.01">
+
+            <label class="form-label" for="receiptImage">Receipt Proof (Optional)</label>
+            <input type="file" id="receiptImage" accept="image/*" class="form-input" style="padding:9px;">
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="paymentModal">Cancel</button>
+                <button id="confirmPaymentBtn" class="btn-full primary">Receive Cash</button>
             </div>
             <div id="paymentStatus" class="status-msg"></div>
         </div>
     </div>
 
+    <!-- MODAL: DECLARE COLLECTION -->
+    <div id="collectionModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Declare New Collection</h3>
+                <button class="modal-close" data-close="collectionModal">×</button>
+            </div>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--text-light);">Adds this amount to the balance of every member included in class collections.</p>
+
+            <label class="form-label" for="collectionName">Collection Name</label>
+            <input type="text" id="collectionName" class="form-input" placeholder="e.g., Week 3 Class Fund">
+
+            <label class="form-label" for="collectionAmount">Amount per Member (₱)</label>
+            <input type="number" id="collectionAmount" class="form-input" placeholder="0.00" min="1" step="0.01">
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="collectionModal">Cancel</button>
+                <button id="declareCollectionBtn" class="btn-full primary">Apply Collection</button>
+            </div>
+            <div id="collectionStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD ASSET -->
+    <div id="assetModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Add Cash / Asset</h3>
+                <button class="modal-close" data-close="assetModal">×</button>
+            </div>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--text-light);">Opening balances, donations, or external funds added directly to available cash.</p>
+
+            <label class="form-label" for="assetAmount">Amount (₱)</label>
+            <input type="number" id="assetAmount" class="form-input" placeholder="0.00" min="0.01" step="0.01">
+
+            <label class="form-label" for="assetReason">Reason / Source</label>
+            <input type="text" id="assetReason" class="form-input" placeholder="e.g., Opening Cash, Donation">
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="assetModal">Cancel</button>
+                <button id="addAssetBtn" class="btn-full primary">Save Asset</button>
+            </div>
+            <div id="assetStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: RECORD EXPENSE -->
+    <div id="expenseModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Record Expense</h3>
+                <button class="modal-close" data-close="expenseModal">×</button>
+            </div>
+
+            <label class="form-label" for="expenseDate">Date</label>
+            <input type="date" id="expenseDate" class="form-input">
+
+            <label class="form-label" for="expensePayee">Payee</label>
+            <input type="text" id="expensePayee" class="form-input" placeholder="e.g., Bookstore, Printing Shop">
+
+            <label class="form-label" for="expenseReason">Particulars / Reason</label>
+            <input type="text" id="expenseReason" class="form-input" placeholder="e.g., Manila paper & markers">
+
+            <label class="form-label" for="expenseAmount">Amount Spent (₱)</label>
+            <input type="number" id="expenseAmount" class="form-input" placeholder="0.00" min="1" step="0.01">
+
+            <label class="form-label" for="expenseReceiptImage">Receipt / Proof Image</label>
+            <input type="file" id="expenseReceiptImage" accept="image/*" class="form-input" style="padding:9px;">
+            <div id="expenseReceiptPreview" class="receipt-preview">No receipt selected.</div>
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="expenseModal">Cancel</button>
+                <button id="recordExpenseBtn" class="btn-full danger">Record Expense</button>
+            </div>
+            <div id="expenseStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: MEMBER ACTIONS SHEET (⋮ MENU) -->
+    <div id="memberActionsModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div>
+                    <h3 id="actionMemberName">Member</h3>
+                    <span id="actionMemberRole" class="role-pill role-student" style="margin-top:4px;">STUDENT</span>
+                </div>
+                <button class="modal-close" data-close="memberActionsModal">×</button>
+            </div>
+
+            <div class="sheet-menu">
+                <button class="sheet-menu-btn" id="actEditNameBtn">
+                    <div>Edit Display Name<small>Update name in roster and profile</small></div>
+                    <span>→</span>
+                </button>
+                <button class="sheet-menu-btn" id="actToggleCollectionBtn">
+                    <div><span id="actToggleCollectionTitle">Exclude from Collections</span><small>Control whether new collections charge this member</small></div>
+                    <span>→</span>
+                </button>
+                <button class="sheet-menu-btn warn hidden" id="actAuditorBtn">
+                    <div><span id="actAuditorTitle">Set as Class Auditor</span><small id="actAuditorDesc">Grants read-only audit access (auto-demotes any current Auditor)</small></div>
+                    <span>→</span>
+                </button>
+                <button class="sheet-menu-btn warn hidden" id="actTransferBtn">
+                    <div>Transfer Treasurer Role<small>Hand over full class control & become a Student</small></div>
+                    <span>→</span>
+                </button>
+                <button class="sheet-menu-btn danger hidden" id="actRemoveMemberBtn">
+                    <div>Remove from Roster<small>Deletes member record (past payment logs stay intact)</small></div>
+                    <span>×</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM TREASURER HANDOVER -->
+    <div id="transferModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Transfer Treasurer Role</h3>
+                <button class="modal-close" data-close="transferModal">×</button>
+            </div>
+            <p style="font-size:14px; line-height:1.5; margin-top:0;">
+                You are about to transfer full <strong>Treasurer</strong> authority to <strong id="transferTargetName"></strong>.
+                Your account will immediately switch to <strong>Student</strong>, and this handover will be permanently logged in the Audit Trail.
+            </p>
+            <label class="form-label" for="transferConfirmInput">Type <strong>TRANSFER</strong> to confirm</label>
+            <input type="text" id="transferConfirmInput" class="form-input" placeholder="TRANSFER" autocomplete="off">
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="transferModal">Cancel</button>
+                <button id="confirmTransferBtn" class="btn-full danger">Confirm Handover</button>
+            </div>
+            <div id="transferStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: ACCOUNT & CLASS SETTINGS (MOBILE) -->
+    <div id="settingsModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Account & Class</h3>
+                <button class="modal-close" data-close="settingsModal">×</button>
+            </div>
+            <p style="margin:0 0 14px; font-size:14px; color:var(--text-light);">
+                Signed in as <strong id="settingsUserName" style="color:var(--text-main);"></strong>
+            </p>
+            <div class="sheet-menu">
+                <button class="sheet-menu-btn hidden" id="settingsCopyCodeBtn">
+                    <div>Copy Class Join Code<small id="settingsCodeLabel">------</small></div>
+                    <span>Copy</span>
+                </button>
+                <button class="sheet-menu-btn" id="settingsRefreshBtn">
+                    <div>Refresh Ledger Data<small>Reload balances, expenses, and logs</small></div>
+                    <span>↻</span>
+                </button>
+                <button class="sheet-menu-btn danger hidden" id="settingsDeleteClassBtn">
+                    <div>Delete This Class<small>Permanently erase all class records</small></div>
+                    <span>×</span>
+                </button>
+                <button class="sheet-menu-btn" id="settingsLogoutBtn">
+                    <div>Log Out<small>Return to sign in screen</small></div>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DELETE CLASS CONFIRMATION -->
+    <div id="deleteClassModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <h3>Delete Class Permanently</h3>
+                <button class="modal-close" data-close="deleteClassModal">×</button>
+            </div>
+            <p style="font-size:14px; line-height:1.5; margin-top:0; color:var(--danger);">
+                This will permanently erase all students, collections, expenses, audit logs, and join requests for <strong id="deleteClassNameLabel"></strong>.
+            </p>
+            <label class="form-label" for="deleteClassConfirmInput">Type the class name exactly to confirm</label>
+            <input type="text" id="deleteClassConfirmInput" class="form-input" autocomplete="off">
+
+            <div class="modal-actions">
+                <button class="btn-full cancel" data-close="deleteClassModal">Cancel</button>
+                <button id="executeDeleteClassBtn" class="btn-full danger">Delete Class</button>
+            </div>
+            <div id="deleteClassStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDKs (Modular v12.18.0) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, setDoc, getDoc, deleteDoc, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
-        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+        import {
+            getFirestore, collection, addDoc, getDocs, doc, updateDoc,
+            getDoc, deleteDoc, query, orderBy, limit, where, writeBatch, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 
         const CLOUDINARY_CLOUD_NAME = "rmx5ggvc";
         const CLOUDINARY_UPLOAD_PRESET = "Tala_Fund";
-
-        // ====== MOBILE MENU TOGGLE LOGIC ======
-        const menuToggle = document.getElementById('menuToggle');
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-
-        function closeSidebar() {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('show');
-        }
-
-        if (menuToggle && sidebar && overlay) {
-            menuToggle.addEventListener('click', () => {
-                sidebar.classList.add('open');
-                overlay.classList.add('show');
-            });
-            overlay.addEventListener('click', closeSidebar);
-        }
-
-        // Environment Details
-        const userRole = sessionStorage.getItem("userRole"); 
-        const userClass = sessionStorage.getItem("userClass");
-        const currentUserName = sessionStorage.getItem("userName") || "Admin User";
-        const studentId = sessionStorage.getItem("studentId"); 
-
-        if (!userRole || !userClass) {
-            window.location.href = "index.html";
-        }
-
-        const isAdmin = userRole === 'admin' || userRole === 'treasurer' || userRole === 'auditor';
-
-        document.getElementById("displayRole").innerText = userRole.toUpperCase();
-        document.getElementById("displayClass").innerText = userClass.replace('_', ' ').toUpperCase();
-
-        // Security / Visibility Toggles
-        if (!isAdmin) {
-            document.getElementById("treasurerControls").style.display = "none";
-            document.getElementById("cdjControls").style.display = "none";
-            document.getElementById("nav-approvals").style.display = "none";
-            document.getElementById("rosterCard").style.display = "none";
-            document.getElementById("summaryReceivablesCard").style.display = "none";
-            document.getElementById("myBalanceCard").style.display = "block";
-        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyAQ9fAP2-LVfbg7k32_furBaiMTCRXNG5I",
@@ -484,605 +1665,1401 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
-        
-        const tabs = ['dashboard', 'history', 'cdj', 'approvals'];
-        const tabTitles = { dashboard: 'Dashboard', history: 'General Fund History', cdj: 'Cash Disbursements Journal', approvals: 'Access Approvals' };
 
-        tabs.forEach(tab => {
-            const navElement = document.getElementById(`nav-${tab}`);
-            if (navElement) {
-                navElement.addEventListener('click', async () => {
-                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-                    document.getElementById(`nav-${tab}`).classList.add('active');
-                    document.getElementById(`tab-${tab}`).classList.add('active');
-                    document.getElementById('displayTabTitle').innerText = tabTitles[tab];
+        // ===== LIVE APPLICATION STATE =====
+        let currentUser = null;
+        let currentRole = null;         // "treasurer" | "auditor" | "student"
+        let currentClassId = null;      // Join Code (Firestore class doc ID)
+        let currentClassName = "";
+        let currentUserName = "";
+        let currentStudentId = "";
+        let currentClassData = null;
 
-                    // Close sidebar on mobile after clicking a tab
-                    if(window.innerWidth <= 768) { closeSidebar(); }
+        let activeTab = "dashboard";
+        let activeRosterFilter = "all";
+        let activeHistoryFilter = "all";
 
-                    if (tab === 'dashboard') { await refreshDashboard(); } 
-                    else if (tab === 'history') { await fetchGeneralHistory(); } 
-                    else if (tab === 'cdj') { await refreshDashboard(); } 
-                    else if (tab === 'approvals') { await fetchApprovals(); }
-                });
-            }
+        let cachedStudents = [];
+        let cachedHistoryEntries = [];
+        let currentPaymentStudent = null;
+        let selectedMember = null;
+
+        let unsubUser = null;
+        let unsubClass = null;
+        let unsubPending = null;
+        let isBootstrapped = false;
+
+        // Firestore Paths
+        const classBase = () => `classes/${currentClassId}`;
+        const studentsPath = () => `${classBase()}/students`;
+        const transactionsPath = () => `${classBase()}/transactions`;
+        const disbursementsPath = () => `${classBase()}/disbursements`;
+        const assetsPath = () => `${classBase()}/assets`;
+        const auditLogPath = () => `${classBase()}/auditLog`;
+
+        const isTreasurer = () => currentRole === "treasurer";
+        const isAuditor = () => currentRole === "auditor";
+        const isOfficer = () => isTreasurer() || isAuditor();
+
+        // Formatting Helpers
+        function money(value) {
+            return `₱${Number(value || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        function safeNumber(value) {
+            const n = Number(value);
+            return Number.isFinite(n) ? n : 0;
+        }
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        function formatDate(iso) {
+            if (!iso) return "-";
+            const d = new Date(iso);
+            return Number.isNaN(d.getTime())
+                ? "-"
+                : d.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const el = document.getElementById("toast");
+            el.textContent = message;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+
+        function showStatus(id, message, isError = false) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.style.display = "block";
+            el.style.background = isError ? "#fdf2f2" : "#eaf7f0";
+            el.style.color = isError ? "#c64545" : "#0e5139";
+        }
+
+        function hideStatus(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = "none";
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add("open");
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        document.querySelectorAll("[data-close]").forEach(btn => {
+            btn.addEventListener("click", () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+            backdrop.addEventListener("click", (e) => {
+                if (e.target === backdrop) backdrop.classList.remove("open");
+            });
         });
 
-        document.getElementById('expenseDate').valueAsDate = new Date();
-
-        let currentPaymentStudentId = null;
-        let currentPaymentStudentBalance = 0;
-        let cachedOpeningAssets = 0;
-        let cachedCollections = 0;
-        let cachedExpenses = 0;
-        let cachedCurrentAssets = 0;
-
-        const classBase = `classes/${userClass}`;
-        const studentsPath = `${classBase}/students`;
-        const transactionsPath = `${classBase}/transactions`;
-        const disbursementsPath = `${classBase}/disbursements`;
-        const assetsPath = `${classBase}/assets`;
-
-        function money(value) { return `₱${Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
-        function safeNumber(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
-        function escapeHtml(value) { return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
-        function showStatus(id, message, color = "#333") { const el = document.getElementById(id); el.innerText = message; el.style.color = color; el.style.display = "block"; }
-
-        // ====== FETCH STUDENTS / BALANCE ======
-        async function fetchStudents() {
-            if (!isAdmin) {
-                if (studentId) {
-                    try {
-                        const docSnap = await getDoc(doc(db, studentsPath, studentId));
-                        if (docSnap.exists()) {
-                            document.getElementById('myPersonalBalance').innerText = money(docSnap.data().balance_due);
-                        }
-                    } catch (e) { console.error("Error fetching student balance:", e); }
-                }
-                return []; 
+        // ===== AUTH & LIVE ROLE SYNC =====
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                cleanupListeners();
+                sessionStorage.clear();
+                window.location.href = "index.html";
+                return;
             }
+            currentUser = user;
+            startUserListener(user.uid);
+        });
 
-            const tableBody = document.getElementById('studentTableBody');
-            tableBody.innerHTML = '<tr><td colspan="3">Loading students...</td></tr>';
+        function cleanupListeners() {
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubClass) { unsubClass(); unsubClass = null; }
+            if (unsubPending) { unsubPending(); unsubPending = null; }
+        }
 
-            try {
-                const querySnapshot = await getDocs(collection(db, studentsPath));
-                if (querySnapshot.empty) {
-                    tableBody.innerHTML = '<tr><td colspan="3">No students found.</td></tr>';
-                    return [];
+        function startUserListener(uid) {
+            if (unsubUser) unsubUser();
+            unsubUser = onSnapshot(doc(db, "users", uid), async (snap) => {
+                if (!snap.exists() || !snap.data().approved) {
+                    cleanupListeners();
+                    await signOut(auth);
+                    sessionStorage.clear();
+                    window.location.href = "index.html";
+                    return;
                 }
 
-                const students = [];
-                querySnapshot.forEach(studentDoc => {
-                    students.push({ id: studentDoc.id, ...studentDoc.data() });
-                });
+                const data = snap.data();
+                const previousRole = currentRole;
+                const previousClass = currentClassId;
 
-                students.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+                currentRole = data.role || "student";
+                currentClassId = data.classId;
+                currentUserName = data.name || "Member";
+                currentStudentId = data.studentId || "";
 
-                tableBody.innerHTML = '';
-                let totalReceivables = 0;
+                sessionStorage.setItem("userRole", currentRole);
+                sessionStorage.setItem("userClass", currentClassId);
+                sessionStorage.setItem("userName", currentUserName);
+                sessionStorage.setItem("studentId", currentStudentId);
 
-                students.forEach(student => {
-                    const balance = Math.max(0, safeNumber(student.balance_due));
-                    totalReceivables += balance;
+                if (previousClass !== currentClassId) {
+                    startClassListener(currentClassId);
+                }
 
-                    const action = `<button class="btn-small btn-pay" data-action="pay" data-id="${escapeHtml(student.id)}" data-name="${escapeHtml(student.name)}" data-balance="${balance}">Pay</button>
-                                    <button class="btn-small btn-edit" data-action="edit" data-id="${escapeHtml(student.id)}" data-name="${escapeHtml(student.name)}">Edit</button>
-                                    <button class="btn-small btn-del" data-action="del" data-id="${escapeHtml(student.id)}">Del</button>`;
+                applyRolePermissions();
 
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${escapeHtml(student.name)}</td>
-                        <td class="balance-due">${money(balance)}</td>
-                        <td>${action}</td>
-                    `;
+                if (previousRole && previousRole !== currentRole) {
+                    showToast(`Your role was updated to ${currentRole.toUpperCase()}.`);
+                    if (activeTab === "approvals" && !isOfficer()) {
+                        switchTab("dashboard");
+                    }
+                }
 
-                    row.querySelector('[data-action="pay"]').addEventListener('click', (e) => {
-                        openPaymentModal(e.target.dataset.id, e.target.dataset.name, safeNumber(e.target.dataset.balance));
-                    });
-                    row.querySelector('[data-action="edit"]').addEventListener('click', async (e) => {
-                        const newName = prompt("Enter the updated name for this student:", e.target.dataset.name);
-                        if (newName && newName.trim() !== "") {
-                            await updateDoc(doc(db, studentsPath, e.target.dataset.id), { name: newName.trim() });
-                            await refreshDashboard();
-                        }
-                    });
-                    row.querySelector('[data-action="del"]').addEventListener('click', async (e) => {
-                        if (confirm("Are you sure you want to remove this student? (This won't delete their past payment history)")) {
-                            await deleteDoc(doc(db, studentsPath, e.target.dataset.id));
-                            await refreshDashboard();
-                        }
-                    });
-                    
-                    tableBody.appendChild(row);
-                });
+                if (!isBootstrapped) {
+                    isBootstrapped = true;
+                    document.getElementById("expenseDate").valueAsDate = new Date();
+                }
 
-                document.getElementById('summaryReceivables').innerText = money(totalReceivables);
-                return students;
-            } catch (error) {
-                console.error("Fetch students error:", error);
-                tableBody.innerHTML = '<tr><td colspan="3" style="color:red;">Failed to load data.</td></tr>';
-                return [];
+                await refreshCurrentTab();
+            }, (err) => {
+                console.error("User listener error:", err);
+            });
+        }
+
+        function startClassListener(classId) {
+            if (unsubClass) unsubClass();
+            unsubClass = onSnapshot(doc(db, "classes", classId), async (snap) => {
+                if (!snap.exists()) {
+                    cleanupListeners();
+                    alert("This class no longer exists.");
+                    await signOut(auth);
+                    sessionStorage.clear();
+                    window.location.href = "index.html";
+                    return;
+                }
+                currentClassData = snap.data();
+                currentClassName = currentClassData.name || classId;
+                sessionStorage.setItem("userClassName", currentClassName);
+                updateClassHeaderUI();
+            });
+        }
+
+        function startPendingBadgeListener() {
+            if (unsubPending) { unsubPending(); unsubPending = null; }
+            if (!isOfficer() || !currentClassId) {
+                updatePendingBadges(0);
+                return;
+            }
+            const q = query(
+                collection(db, "signupRequests"),
+                where("requestedClass", "==", currentClassId),
+                where("status", "==", "pending")
+            );
+            unsubPending = onSnapshot(q, (snap) => {
+                updatePendingBadges(snap.size);
+            }, (err) => console.error("Pending listener error:", err));
+        }
+
+        function updatePendingBadges(count) {
+            const sb = document.getElementById("sidebarPendingBadge");
+            const mb = document.getElementById("mobilePendingBadge");
+            sb.textContent = count;
+            mb.textContent = count;
+            sb.classList.toggle("show", count > 0);
+            mb.classList.toggle("show", count > 0);
+        }
+
+        function roleBadgeClass(role) {
+            if (role === "treasurer") return "role-pill role-treasurer";
+            if (role === "auditor") return "role-pill role-auditor";
+            return "role-pill role-student";
+        }
+
+        function updateClassHeaderUI() {
+            const label = currentClassName || currentClassId || "Class";
+            document.getElementById("sidebarClassName").textContent = label;
+            document.getElementById("mobileClassName").textContent = label;
+            document.getElementById("desktopClassSubtitle").textContent = `${label} • Join Code: ${currentClassId || ""}`;
+
+            const codeText = currentClassId || "------";
+            document.getElementById("sidebarJoinCode").textContent = codeText;
+            document.getElementById("mobileJoinCode").textContent = codeText;
+            document.getElementById("settingsCodeLabel").textContent = codeText;
+        }
+
+        function applyRolePermissions() {
+            const roleUpper = (currentRole || "student").toUpperCase();
+            const badgeCls = roleBadgeClass(currentRole);
+
+            document.getElementById("sidebarUserName").textContent = currentUserName;
+            document.getElementById("settingsUserName").textContent = `${currentUserName} (${roleUpper})`;
+
+            const sbRole = document.getElementById("sidebarRoleBadge");
+            sbRole.textContent = roleUpper;
+            sbRole.className = badgeCls;
+
+            const mbRole = document.getElementById("mobileRoleBadge");
+            mbRole.textContent = roleUpper;
+            mbRole.className = badgeCls;
+
+            const treasurer = isTreasurer();
+            const officer = isOfficer();
+
+            // Treasurer-only write controls
+            document.getElementById("quickActionsRow").classList.toggle("hidden", !treasurer);
+            document.getElementById("openExpenseTabBtn").classList.toggle("hidden", !treasurer);
+            document.getElementById("sidebarCopyCodeBtn").classList.toggle("hidden", !treasurer);
+            document.getElementById("mobileCopyCodeBtn").classList.toggle("hidden", !treasurer);
+            document.getElementById("settingsCopyCodeBtn").classList.toggle("hidden", !treasurer);
+            document.getElementById("sidebarDeleteClassBtn").classList.toggle("hidden", !treasurer);
+            document.getElementById("settingsDeleteClassBtn").classList.toggle("hidden", !treasurer);
+
+            // Officer (Treasurer + Auditor) views
+            document.getElementById("sidebarApprovalsBtn").classList.toggle("hidden", !officer);
+            document.getElementById("mobileApprovalsBtn").classList.toggle("hidden", !officer);
+            document.getElementById("rosterCard").classList.toggle("hidden", !officer);
+            document.getElementById("heroReceivablesBox").classList.toggle("hidden", !officer);
+            document.getElementById("auditorReadOnlyNote").classList.toggle("hidden", !isAuditor());
+
+            // Student view vs Officer personal balance chip
+            document.getElementById("myBalanceCard").classList.toggle("hidden", officer);
+            document.getElementById("heroPersonalChip").classList.toggle("hidden", !officer || !currentStudentId);
+
+            startPendingBadgeListener();
+            updateClassHeaderUI();
+        }
+
+        // ===== NAVIGATION =====
+        const tabTitles = {
+            dashboard: "Dashboard",
+            cdj: "Expenses",
+            history: "History & Audit Trail",
+            approvals: "Join Approvals"
+        };
+
+        function switchTab(tab) {
+            if (tab === "approvals" && !isOfficer()) return;
+            activeTab = tab;
+
+            document.querySelectorAll(".nav-btn, .bnav-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tab);
+            });
+            document.querySelectorAll(".tab-content").forEach(sec => {
+                sec.classList.toggle("active", sec.id === `tab-${tab}`);
+            });
+            document.getElementById("displayTabTitle").textContent = tabTitles[tab] || "Dashboard";
+            refreshCurrentTab();
+        }
+
+        document.querySelectorAll("[data-tab]").forEach(btn => {
+            btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        async function refreshCurrentTab() {
+            if (!currentClassId) return;
+            if (activeTab === "dashboard" || activeTab === "cdj") {
+                await refreshDashboard();
+            } else if (activeTab === "history") {
+                await fetchGeneralHistory();
+            } else if (activeTab === "approvals") {
+                await fetchApprovals();
             }
         }
 
+        // Reconciliation Accordion
+        document.getElementById("reconToggleBtn").addEventListener("click", (e) => {
+            const btn = e.currentTarget;
+            const body = document.getElementById("reconAccordionBody");
+            const expanded = btn.getAttribute("aria-expanded") === "true";
+            btn.setAttribute("aria-expanded", String(!expanded));
+            body.classList.toggle("open", !expanded);
+        });
+
+        // Copy Join Code Handlers
+        async function copyJoinCode() {
+            if (!currentClassId) return;
+            try {
+                await navigator.clipboard.writeText(currentClassId);
+                showToast(`Join code ${currentClassId} copied!`);
+            } catch {
+                prompt("Copy your Class Join Code:", currentClassId);
+            }
+        }
+        document.getElementById("sidebarCopyCodeBtn").addEventListener("click", copyJoinCode);
+        document.getElementById("mobileCopyCodeBtn").addEventListener("click", copyJoinCode);
+        document.getElementById("settingsCopyCodeBtn").addEventListener("click", () => {
+            copyJoinCode();
+            closeModal("settingsModal");
+        });
+
+        // ===== DATA FETCHING =====
         async function fetchTransactions() {
             try {
-                const q = query(collection(db, transactionsPath), orderBy("date", "desc"), limit(100));
-                const querySnapshot = await getDocs(q);
-                const transactions = [];
-                querySnapshot.forEach(docSnap => transactions.push({ id: docSnap.id, ...docSnap.data() }));
-                return transactions;
-            } catch (error) { return []; }
+                const q = query(collection(db, transactionsPath()), orderBy("date", "desc"), limit(150));
+                const snap = await getDocs(q);
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (e) { console.error(e); return []; }
         }
 
         async function fetchDisbursementsRaw() {
             try {
-                const q = query(collection(db, disbursementsPath), orderBy("date", "desc"), limit(100));
-                const querySnapshot = await getDocs(q);
-                const expenses = [];
-                querySnapshot.forEach(docSnap => expenses.push({ id: docSnap.id, ...docSnap.data() }));
-                return expenses;
-            } catch (error) { return []; }
+                const q = query(collection(db, disbursementsPath()), orderBy("date", "desc"), limit(150));
+                const snap = await getDocs(q);
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (e) { console.error(e); return []; }
         }
 
         async function fetchAssets() {
             try {
-                const q = query(collection(db, assetsPath), orderBy("date", "desc"), limit(100));
-                const querySnapshot = await getDocs(q);
-                const assets = [];
-                querySnapshot.forEach(docSnap => assets.push({ id: docSnap.id, ...docSnap.data() }));
-                return assets;
-            } catch (error) { return []; }
+                const q = query(collection(db, assetsPath()), orderBy("date", "desc"), limit(150));
+                const snap = await getDocs(q);
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (e) { console.error(e); return []; }
         }
 
-        // ====== CDJ TABLE RENDERING ======
-        function renderCDJTable(expenses, startingBalance) {
-            const tableBody = document.getElementById('expenseTableBody');
-            if (expenses.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="7">No expenses recorded yet.</td></tr>';
-                return;
-            }
-
-            expenses.sort((a, b) => new Date(a.date) - new Date(b.date));
-            tableBody.innerHTML = '';
-            
-            let runningBalance = startingBalance;
-            
-            expenses.forEach(expense => {
-                runningBalance -= Math.abs(safeNumber(expense.amount));
-                const date = new Date(expense.date).toLocaleDateString();
-                const receipt = expense.receipt_url ? `<a href="${escapeHtml(expense.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link-small"><img src="${escapeHtml(expense.receipt_url)}" alt="Receipt" class="receipt-thumb"></a>` : 'None';
-                
-                const actionBtn = isAdmin 
-                    ? `<button class="btn-small btn-del void-btn" data-id="${escapeHtml(expense.id)}">Void</button>`
-                    : 'View Only';
-
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${escapeHtml(date)}</td>
-                    <td>${escapeHtml(expense.payee)}</td>
-                    <td>${escapeHtml(expense.reason)}</td>
-                    <td class="amount-negative">-${money(expense.amount)}</td>
-                    <td>${receipt}</td>
-                    <td class="${runningBalance < 0 ? 'amount-negative' : 'amount-positive'}">${money(runningBalance)}</td>
-                    <td>${actionBtn}</td>
-                `;
-
-                if (isAdmin) {
-                    row.querySelector('.void-btn').addEventListener('click', async (e) => {
-                        if (confirm("Void this expense? The amount will immediately return to your Class Fund assets.")) {
-                            await deleteDoc(doc(db, disbursementsPath, e.target.dataset.id));
-                            await refreshDashboard();
-                        }
-                    });
-                }
-                tableBody.appendChild(row);
-            });
-
-            [...tableBody.children].reverse().forEach(row => tableBody.appendChild(row));
+        async function fetchAuditLog() {
+            try {
+                const q = query(collection(db, auditLogPath()), orderBy("date", "desc"), limit(150));
+                const snap = await getDocs(q);
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (e) { console.error(e); return []; }
         }
 
         async function getFundSummary() {
             const [transactions, expensesList, assets] = await Promise.all([
-                fetchTransactions(), fetchDisbursementsRaw(), fetchAssets()
+                fetchTransactions(),
+                fetchDisbursementsRaw(),
+                fetchAssets()
             ]);
 
-            cachedCollections = transactions.filter(tx => tx.type === 'cash_receipt').reduce((sum, tx) => sum + safeNumber(tx.amount_paid), 0);
-            cachedExpenses = expensesList.reduce((sum, e) => sum + safeNumber(e.amount), 0);
-            cachedOpeningAssets = assets.reduce((sum, a) => sum + safeNumber(a.amount), 0);
-            cachedCurrentAssets = cachedOpeningAssets + cachedCollections - cachedExpenses;
+            const collections = transactions
+                .filter(tx => tx.type === "cash_receipt")
+                .reduce((sum, tx) => sum + safeNumber(tx.amount_paid), 0);
 
-            return { expensesList };
+            const expenses = expensesList.reduce((sum, e) => sum + safeNumber(e.amount), 0);
+            const openingAssets = assets.reduce((sum, a) => sum + safeNumber(a.amount), 0);
+            const currentAssets = openingAssets + collections - expenses;
+
+            return { expensesList, currentAssets, collections, expenses, openingAssets };
+        }
+
+        // ===== ROSTER & PERSONAL BALANCE =====
+        async function fetchStudents() {
+            if (!isOfficer()) {
+                if (currentStudentId) {
+                    try {
+                        const docSnap = await getDoc(doc(db, studentsPath(), currentStudentId));
+                        if (docSnap.exists()) {
+                            const bal = Math.max(0, safeNumber(docSnap.data().balance_due));
+                            const balEl = document.getElementById("myPersonalBalance");
+                            const badgeEl = document.getElementById("myBalanceBadge");
+                            balEl.textContent = money(bal);
+                            balEl.className = `big-bal ${bal > 0 ? "amount-negative" : "amount-positive"}`;
+                            badgeEl.textContent = bal > 0 ? "Balance Due" : "All Settled";
+                            badgeEl.className = `badge ${bal > 0 ? "expense" : "receipt"}`;
+                        }
+                    } catch (e) { console.error("Error loading personal balance:", e); }
+                }
+                return [];
+            }
+
+            try {
+                const snap = await getDocs(collection(db, studentsPath()));
+                cachedStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                cachedStudents.sort((a, b) => {
+                    const rank = r => (r === "treasurer" ? 0 : r === "auditor" ? 1 : 2);
+                    const diff = rank(a.role) - rank(b.role);
+                    if (diff !== 0) return diff;
+                    return String(a.name || "").localeCompare(String(b.name || ""));
+                });
+
+                let totalReceivables = 0;
+                cachedStudents.forEach(s => {
+                    totalReceivables += Math.max(0, safeNumber(s.balance_due));
+                    if (s.id === currentStudentId || (s.uid && s.uid === currentUser.uid)) {
+                        document.getElementById("heroPersonalBalance").textContent = money(Math.max(0, safeNumber(s.balance_due)));
+                    }
+                });
+
+                document.getElementById("summaryReceivables").textContent = money(totalReceivables);
+                document.getElementById("rosterCountBadge").textContent = `${cachedStudents.length} member${cachedStudents.length === 1 ? "" : "s"}`;
+                renderRosterList();
+                return cachedStudents;
+            } catch (error) {
+                console.error("Fetch students error:", error);
+                document.getElementById("rosterListBody").innerHTML = `<div class="empty-state" style="color:var(--danger);">Failed to load roster.</div>`;
+                return [];
+            }
+        }
+
+        function renderRosterList() {
+            const container = document.getElementById("rosterListBody");
+            const search = document.getElementById("rosterSearchInput").value.trim().toLowerCase();
+
+            const filtered = cachedStudents.filter(student => {
+                const bal = Math.max(0, safeNumber(student.balance_due));
+                if (activeRosterFilter === "unpaid" && bal <= 0) return false;
+                if (activeRosterFilter === "paid" && bal > 0) return false;
+                if (search && !String(student.name || "").toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state">No matching classmates found.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            filtered.forEach(student => {
+                const bal = Math.max(0, safeNumber(student.balance_due));
+                const role = student.role || "student";
+                const isSelf = student.uid && currentUser && student.uid === currentUser.uid;
+                const exempt = student.includeInCollections === false;
+
+                let roleBadgeHtml = "";
+                if (role === "treasurer") roleBadgeHtml = `<span class="role-pill role-treasurer">Treasurer</span>`;
+                else if (role === "auditor") roleBadgeHtml = `<span class="role-pill role-auditor">Auditor</span>`;
+
+                const exemptHtml = exempt ? `<span class="badge exempt">Exempt</span>` : "";
+                const selfTag = isSelf ? `<span style="font-size:11px; color:var(--text-light); font-weight:600;">(You)</span>` : "";
+
+                const actionsHtml = isTreasurer()
+                    ? `<button class="btn-sm pay" data-action="pay">Pay</button>
+                       <button class="btn-sm kebab" data-action="menu" aria-label="Member options">⋮</button>`
+                    : `<span style="font-size:12px; color:var(--text-light); font-weight:600;">View Only</span>`;
+
+                const row = document.createElement("div");
+                row.className = "list-row roster-grid";
+                row.innerHTML = `
+                    <div class="member-cell">
+                        <span class="status-dot ${bal > 0 ? "unpaid" : "paid"}"></span>
+                        <div class="member-meta">
+                            <div class="member-name">${escapeHtml(student.name)} ${selfTag} ${roleBadgeHtml} ${exemptHtml}</div>
+                            <div class="member-sub">${bal > 0 ? "Unpaid balance" : "All settled"}</div>
+                        </div>
+                    </div>
+                    <div class="balance-col ${bal > 0 ? "amount-negative" : "amount-positive"}">${money(bal)}</div>
+                    <div class="row-actions">${actionsHtml}</div>
+                `;
+
+                if (isTreasurer()) {
+                    row.querySelector('[data-action="pay"]').addEventListener("click", () => openPaymentModal(student));
+                    row.querySelector('[data-action="menu"]').addEventListener("click", () => openMemberActionsSheet(student));
+                }
+
+                container.appendChild(row);
+            });
+        }
+
+        document.getElementById("rosterSearchInput").addEventListener("input", renderRosterList);
+        document.getElementById("rosterFilterRow").addEventListener("click", (e) => {
+            const chip = e.target.closest(".chip");
+            if (!chip) return;
+            activeRosterFilter = chip.dataset.filter;
+            document.querySelectorAll("#rosterFilterRow .chip").forEach(c => c.classList.toggle("active", c === chip));
+            renderRosterList();
+        });
+
+        // ===== DASHBOARD & EXPENSES RENDER =====
+        function renderExpensesList(expenses, startingBalance) {
+            const container = document.getElementById("expenseListBody");
+            if (expenses.length === 0) {
+                container.innerHTML = `<div class="empty-state">No expenses recorded yet.</div>`;
+                return;
+            }
+
+            const chronological = [...expenses].sort((a, b) => new Date(a.date) - new Date(b.date));
+            let runningBalance = startingBalance;
+            const enriched = chronological.map(exp => {
+                runningBalance -= Math.abs(safeNumber(exp.amount));
+                return { ...exp, balanceAfter: runningBalance };
+            }).reverse();
+
+            container.innerHTML = "";
+            enriched.forEach(exp => {
+                const receiptHtml = exp.receipt_url
+                    ? `<a href="${escapeHtml(exp.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link"><img src="${escapeHtml(exp.receipt_url)}" alt="Receipt" class="receipt-thumb"></a>`
+                    : `<span style="color:var(--text-light); font-size:12.5px;">None</span>`;
+
+                const actionHtml = isTreasurer()
+                    ? `<button class="btn-sm danger void-btn">Void</button>`
+                    : `<span style="font-size:12px; color:var(--text-light);">View Only</span>`;
+
+                const row = document.createElement("div");
+                row.className = "list-row expense-grid";
+                row.innerHTML = `
+                    <div><span class="m-label">Date:</span>${escapeHtml(formatDate(exp.date))}</div>
+                    <div><span class="m-label">Payee:</span><strong>${escapeHtml(exp.payee)}</strong></div>
+                    <div><span class="m-label">Particulars:</span>${escapeHtml(exp.reason)}</div>
+                    <div class="amount-negative"><span class="m-label">Amount:</span>-${money(exp.amount)}</div>
+                    <div><span class="m-label">Receipt:</span>${receiptHtml}</div>
+                    <div class="${exp.balanceAfter < 0 ? "amount-negative" : "amount-positive"}"><span class="m-label">After:</span>${money(exp.balanceAfter)}</div>
+                    <div class="row-actions">${actionHtml}</div>
+                `;
+
+                if (isTreasurer()) {
+                    row.querySelector(".void-btn").addEventListener("click", async () => {
+                        if (!confirm(`Void expense "${exp.reason}" (${money(exp.amount)})? This returns the amount to class cash and records the void in the Audit Trail.`)) return;
+                        try {
+                            const batch = writeBatch(db);
+                            batch.delete(doc(db, disbursementsPath(), exp.id));
+                            batch.set(doc(collection(db, auditLogPath())), {
+                                action: "EXPENSE_VOIDED",
+                                actor: currentUserName,
+                                target: exp.payee || "-",
+                                details: `Voided expense "${exp.reason}" (${money(exp.amount)})`,
+                                date: new Date().toISOString()
+                            });
+                            await batch.commit();
+                            showToast("Expense voided.");
+                            await refreshDashboard();
+                        } catch (err) {
+                            console.error(err);
+                            showToast("Failed to void expense.");
+                        }
+                    });
+                }
+
+                container.appendChild(row);
+            });
         }
 
         async function refreshDashboard() {
-            const [students, summary] = await Promise.all([fetchStudents(), getFundSummary()]);
+            const [, summary] = await Promise.all([fetchStudents(), getFundSummary()]);
 
-            document.getElementById('summaryCollections').innerText = money(cachedCollections);
-            document.getElementById('summaryCurrentAssets').innerText = money(cachedCurrentAssets);
-            document.getElementById('summaryExpenses').innerText = money(cachedExpenses);
+            document.getElementById("summaryCollections").textContent = money(summary.collections);
+            document.getElementById("summaryExpenses").textContent = money(summary.expenses);
+            const currEl = document.getElementById("summaryCurrentAssets");
+            currEl.textContent = money(summary.currentAssets);
+            currEl.classList.toggle("negative", summary.currentAssets < 0);
 
-            document.getElementById('reconAssets').innerText = money(cachedOpeningAssets);
-            document.getElementById('reconCollections').innerText = money(cachedCollections);
-            document.getElementById('reconExpenses').innerText = `-${money(cachedExpenses)}`;
-            document.getElementById('reconCurrent').innerText = money(cachedCurrentAssets);
+            document.getElementById("reconAssets").textContent = money(summary.openingAssets);
+            document.getElementById("reconCollections").textContent = money(summary.collections);
+            document.getElementById("reconExpenses").textContent = `-${money(summary.expenses)}`;
+            document.getElementById("reconCurrent").textContent = money(summary.currentAssets);
 
-            const currentEl = document.getElementById('summaryCurrentAssets');
-            currentEl.style.color = cachedCurrentAssets < 0 ? 'var(--danger)' : 'var(--primary)';
-
-            renderCDJTable(summary.expensesList, cachedOpeningAssets + cachedCollections);
+            renderExpensesList(summary.expensesList, summary.openingAssets + summary.collections);
         }
 
-        // ====== GENERAL HISTORY ======
+        // ===== GENERAL HISTORY & AUDIT TRAIL =====
         async function fetchGeneralHistory() {
-            const body = document.getElementById('generalHistoryTableBody');
-            body.innerHTML = '<tr><td colspan="6">Loading history...</td></tr>';
+            const container = document.getElementById("historyListBody");
+            container.innerHTML = `<div class="empty-state">Loading history...</div>`;
 
             try {
-                const [transactions, expenses, assets] = await Promise.all([ fetchTransactions(), fetchDisbursementsRaw(), fetchAssets() ]);
-                const entries = [];
+                const [transactions, expenses, assets, audits] = await Promise.all([
+                    fetchTransactions(),
+                    fetchDisbursementsRaw(),
+                    fetchAssets(),
+                    fetchAuditLog()
+                ]);
 
-                transactions.forEach(tx => { entries.push({ date: tx.date, type: 'Cash Receipt', person: tx.student_name || '-', particulars: tx.fund_name || 'General collection', amount: safeNumber(tx.amount_paid), proof: tx.receipt_url ? `<a href="${escapeHtml(tx.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : 'Cash (No Receipt)' }); });
-                expenses.forEach(expense => { entries.push({ date: expense.date, type: 'CDJ Expense', person: expense.payee || '-', particulars: expense.reason || '-', amount: -Math.abs(safeNumber(expense.amount)), proof: expense.receipt_url ? `<a href="${escapeHtml(expense.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : 'No receipt' }); });
-                assets.forEach(asset => { entries.push({ date: asset.date, type: 'Asset Addition', person: 'Class Fund', particulars: asset.reason || 'Asset / opening cash', amount: safeNumber(asset.amount), proof: '-' }); });
+                const entries = [];
+                transactions.forEach(tx => entries.push({
+                    category: "cash_receipt",
+                    badgeClass: "receipt",
+                    typeLabel: "Cash Receipt",
+                    date: tx.date,
+                    person: tx.student_name || "-",
+                    particulars: tx.fund_name || "Class Collection",
+                    amount: safeNumber(tx.amount_paid),
+                    hasAmount: true,
+                    proof: tx.receipt_url ? `<a href="${escapeHtml(tx.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : "Cash"
+                }));
+
+                expenses.forEach(exp => entries.push({
+                    category: "expense",
+                    badgeClass: "expense",
+                    typeLabel: "Expense",
+                    date: exp.date,
+                    person: exp.payee || "-",
+                    particulars: exp.reason || "-",
+                    amount: -Math.abs(safeNumber(exp.amount)),
+                    hasAmount: true,
+                    proof: exp.receipt_url ? `<a href="${escapeHtml(exp.receipt_url)}" target="_blank" rel="noopener noreferrer" class="receipt-link">View Receipt</a>` : "No receipt"
+                }));
+
+                assets.forEach(asset => entries.push({
+                    category: "asset",
+                    badgeClass: "asset",
+                    typeLabel: "Asset Added",
+                    date: asset.date,
+                    person: "Class Fund",
+                    particulars: asset.reason || "Opening / Added Asset",
+                    amount: safeNumber(asset.amount),
+                    hasAmount: true,
+                    proof: "-"
+                }));
+
+                audits.forEach(log => entries.push({
+                    category: "audit",
+                    badgeClass: "audit",
+                    typeLabel: (log.action || "Audit").replace(/_/g, " "),
+                    date: log.date,
+                    person: log.actor || "System",
+                    particulars: log.details || "-",
+                    amount: 0,
+                    hasAmount: false,
+                    proof: "Logged"
+                }));
 
                 entries.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-                if (!entries.length) { body.innerHTML = '<tr><td colspan="6">No history yet.</td></tr>'; return; }
-                body.innerHTML = '';
-                
-                entries.slice(0, 100).forEach(entry => {
-                    const date = new Date(entry.date).toLocaleDateString();
-                    const amountClass = entry.amount >= 0 ? 'amount-positive' : 'amount-negative';
-                    const amountText = entry.amount >= 0 ? `+${money(entry.amount)}` : `-${money(Math.abs(entry.amount))}`;
-
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${escapeHtml(date)}</td>
-                        <td><span class="badge">${escapeHtml(entry.type)}</span></td>
-                        <td>${escapeHtml(entry.person)}</td>
-                        <td>${escapeHtml(entry.particulars)}</td>
-                        <td class="${amountClass}">${amountText}</td>
-                        <td>${entry.proof}</td>
-                    `;
-                    body.appendChild(row);
-                });
-            } catch (error) { body.innerHTML = '<tr><td colspan="6" style="color:red;">Failed to load history.</td></tr>'; }
+                cachedHistoryEntries = entries;
+                renderHistoryList();
+            } catch (error) {
+                console.error("History load error:", error);
+                container.innerHTML = `<div class="empty-state" style="color:var(--danger);">Failed to load history.</div>`;
+            }
         }
 
-        // ====== ACCESS APPROVALS ======
+        function renderHistoryList() {
+            const container = document.getElementById("historyListBody");
+            const filtered = activeHistoryFilter === "all"
+                ? cachedHistoryEntries
+                : cachedHistoryEntries.filter(e => e.category === activeHistoryFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state">No entries found for this category.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            filtered.slice(0, 120).forEach(entry => {
+                let amountHtml = `<span style="color:var(--text-light);">—</span>`;
+                if (entry.hasAmount) {
+                    const cls = entry.amount >= 0 ? "amount-positive" : "amount-negative";
+                    const txt = entry.amount >= 0 ? `+${money(entry.amount)}` : `-${money(Math.abs(entry.amount))}`;
+                    amountHtml = `<span class="${cls}">${txt}</span>`;
+                }
+
+                const row = document.createElement("div");
+                row.className = "list-row history-grid";
+                row.innerHTML = `
+                    <div><span class="m-label">Date:</span>${escapeHtml(formatDate(entry.date))}</div>
+                    <div><span class="badge ${entry.badgeClass}">${escapeHtml(entry.typeLabel)}</span></div>
+                    <div><span class="m-label">By / Payee:</span><strong>${escapeHtml(entry.person)}</strong></div>
+                    <div><span class="m-label">Details:</span>${escapeHtml(entry.particulars)}</div>
+                    <div><span class="m-label">Amount:</span>${amountHtml}</div>
+                    <div><span class="m-label">Proof:</span>${entry.proof}</div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        document.getElementById("historyFilterRow").addEventListener("click", (e) => {
+            const chip = e.target.closest(".chip");
+            if (!chip) return;
+            activeHistoryFilter = chip.dataset.hfilter;
+            document.querySelectorAll("#historyFilterRow .chip").forEach(c => c.classList.toggle("active", c === chip));
+            renderHistoryList();
+        });
+
+        // ===== APPROVALS (TREASURER ACTS, AUDITOR VIEWS) =====
         async function fetchApprovals() {
-            if (!isAdmin) return;
-            const pendingBody = document.getElementById('pendingRequestsBody');
-            const historyBody = document.getElementById('approvalHistoryBody');
-            pendingBody.innerHTML = '<tr><td colspan="5">Loading pending requests...</td></tr>';
-            historyBody.innerHTML = '<tr><td colspan="6">Loading history...</td></tr>';
+            if (!isOfficer()) return;
+            const pendingEl = document.getElementById("pendingListBody");
+            const historyEl = document.getElementById("approvalHistoryListBody");
+            pendingEl.innerHTML = `<div class="empty-state">Loading pending requests...</div>`;
+            historyEl.innerHTML = `<div class="empty-state">Loading history...</div>`;
 
             try {
-                const q = query(collection(db, "signupRequests"), where("requestedClass", "==", userClass));
-                const querySnapshot = await getDocs(q);
-                
-                const requests = [];
-                querySnapshot.forEach(docSnap => requests.push({ id: docSnap.id, ...docSnap.data() }));
+                const q = query(collection(db, "signupRequests"), where("requestedClass", "==", currentClassId));
+                const snap = await getDocs(q);
+                const requests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-                const pending = requests.filter(r => r.status === 'pending');
-                const resolved = requests.filter(r => r.status !== 'pending');
+                const pending = requests
+                    .filter(r => r.status === "pending")
+                    .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
 
-                pending.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
-                resolved.sort((a, b) => new Date(b.approvedAt || b.submittedAt) - new Date(a.approvedAt || a.submittedAt));
+                const resolved = requests
+                    .filter(r => r.status !== "pending")
+                    .sort((a, b) => new Date(b.approvedAt || b.submittedAt) - new Date(a.approvedAt || a.submittedAt));
 
-                // Render Pending
                 if (pending.length === 0) {
-                    pendingBody.innerHTML = '<tr><td colspan="5">No pending requests.</td></tr>';
+                    pendingEl.innerHTML = `<div class="empty-state">No pending join requests right now.</div>`;
                 } else {
-                    pendingBody.innerHTML = '';
+                    pendingEl.innerHTML = "";
                     pending.forEach(req => {
-                        const date = req.submittedAt ? new Date(req.submittedAt).toLocaleDateString() : 'Unknown';
-                        const reqRole = req.role ? req.role.toUpperCase() : 'STUDENT';
-                        
-                        const row = document.createElement('tr');
+                        const actionsHtml = isTreasurer()
+                            ? `<button class="btn-sm approve" data-act="approve">Approve</button>
+                               <button class="btn-sm danger" data-act="reject">Reject</button>`
+                            : `<span style="font-size:12px; color:var(--text-light);">Awaiting Treasurer</span>`;
+
+                        const row = document.createElement("div");
+                        row.className = "list-row pending-grid";
                         row.innerHTML = `
-                            <td>${escapeHtml(req.name)}</td>
-                            <td>${escapeHtml(req.email)}</td>
-                            <td><span class="badge badge-role">${escapeHtml(reqRole)}</span></td>
-                            <td>${escapeHtml(date)}</td>
-                            <td>
-                                <button class="btn-small btn-approve" data-action="approve" data-id="${escapeHtml(req.id)}" data-name="${escapeHtml(req.name)}" data-email="${escapeHtml(req.email)}" data-role="${escapeHtml(req.role || 'student')}">Approve</button>
-                                <button class="btn-small btn-del" data-action="reject" data-id="${escapeHtml(req.id)}">Reject</button>
-                            </td>
+                            <div><strong>${escapeHtml(req.name)}</strong> <span class="role-pill role-student">Student</span></div>
+                            <div style="color:var(--text-light); font-size:13px;">${escapeHtml(req.email)}</div>
+                            <div style="font-size:13px;"><span class="m-label">Requested:</span>${escapeHtml(formatDate(req.submittedAt))}</div>
+                            <div class="row-actions">${actionsHtml}</div>
                         `;
-                        
-                        row.querySelector('[data-action="approve"]').addEventListener('click', async (e) => {
-                            if(confirm(`Approve ${req.name} for the role of ${reqRole}?`)) {
-                                await handleRequest(e.target.dataset.id, e.target.dataset.name, e.target.dataset.email, e.target.dataset.role, 'approved');
-                            }
-                        });
-                        row.querySelector('[data-action="reject"]').addEventListener('click', async (e) => {
-                            if(confirm(`Reject this request?`)) {
-                                await handleRequest(e.target.dataset.id, req.name, req.email, req.role, 'rejected');
-                            }
-                        });
-                        pendingBody.appendChild(row);
+
+                        if (isTreasurer()) {
+                            row.querySelector('[data-act="approve"]').addEventListener("click", () => handleSignupDecision(req, "approved"));
+                            row.querySelector('[data-act="reject"]').addEventListener("click", () => handleSignupDecision(req, "rejected"));
+                        }
+                        pendingEl.appendChild(row);
                     });
                 }
 
-                // Render History
                 if (resolved.length === 0) {
-                    historyBody.innerHTML = '<tr><td colspan="6">No approval history.</td></tr>';
+                    historyEl.innerHTML = `<div class="empty-state">No approval history yet.</div>`;
                 } else {
-                    historyBody.innerHTML = '';
+                    historyEl.innerHTML = "";
                     resolved.forEach(req => {
-                        const date = req.approvedAt ? new Date(req.approvedAt).toLocaleDateString() : 'Unknown';
-                        const statusColor = req.status === 'approved' ? 'color: var(--success);' : 'color: var(--danger);';
-                        const reqRole = req.role ? req.role.toUpperCase() : 'STUDENT';
-                        
-                        const row = document.createElement('tr');
+                        const approved = req.status === "approved";
+                        const row = document.createElement("div");
+                        row.className = "list-row approval-hist-grid";
                         row.innerHTML = `
-                            <td>${escapeHtml(req.name)}</td>
-                            <td>${escapeHtml(req.email)}</td>
-                            <td><span class="badge" style="background-color:#95a5a6; color:white;">${escapeHtml(reqRole)}</span></td>
-                            <td style="font-weight: bold; ${statusColor}">${escapeHtml(req.status.toUpperCase())}</td>
-                            <td>${escapeHtml(req.approvedBy || 'Unknown')}</td>
-                            <td>${escapeHtml(date)}</td>
+                            <div><strong>${escapeHtml(req.name)}</strong></div>
+                            <div style="color:var(--text-light); font-size:13px;">${escapeHtml(req.email)}</div>
+                            <div><span class="badge ${approved ? "receipt" : "expense"}">${escapeHtml((req.status || "").toUpperCase())}</span></div>
+                            <div style="font-size:13px;"><span class="m-label">By:</span>${escapeHtml(req.approvedBy || "-")}</div>
+                            <div style="font-size:13px;"><span class="m-label">Date:</span>${escapeHtml(formatDate(req.approvedAt))}</div>
                         `;
-                        historyBody.appendChild(row);
+                        historyEl.appendChild(row);
                     });
                 }
             } catch (error) {
-                console.error("Fetch Approvals Error:", error);
-                pendingBody.innerHTML = '<tr><td colspan="5" style="color:red;">Error loading requests.</td></tr>';
-                historyBody.innerHTML = '<tr><td colspan="6" style="color:red;">Error loading history.</td></tr>';
+                console.error("Approvals error:", error);
+                pendingEl.innerHTML = `<div class="empty-state" style="color:var(--danger);">Failed to load requests.</div>`;
+                historyEl.innerHTML = `<div class="empty-state" style="color:var(--danger);">Failed to load history.</div>`;
             }
         }
 
-        async function handleRequest(uid, name, email, role, actionStatus) {
+        async function handleSignupDecision(req, status) {
+            const verb = status === "approved" ? `Approve ${req.name} as a Student?` : `Reject ${req.name}'s request?`;
+            if (!confirm(verb)) return;
+
             try {
-                if (actionStatus === 'approved') {
-                    const studentRef = await addDoc(collection(db, studentsPath), {
-                        name: name,
+                const now = new Date().toISOString();
+                const batch = writeBatch(db);
+
+                if (status === "approved") {
+                    const studentRef = doc(collection(db, studentsPath()));
+                    batch.set(studentRef, {
+                        uid: req.id,
+                        name: req.name,
+                        role: "student",
                         balance_due: 0,
-                        date_added: new Date().toISOString()
+                        includeInCollections: true,
+                        date_added: now
                     });
 
-                    await setDoc(doc(db, "users", uid), {
-                        name: name,
-                        email: email,
-                        role: role || "student", 
-                        classId: userClass,
+                    batch.set(doc(db, "users", req.id), {
+                        name: req.name,
+                        email: req.email,
+                        role: "student",
+                        classId: currentClassId,
                         studentId: studentRef.id,
-                        approved: true
+                        approved: true,
+                        approvedAt: now
                     });
                 }
 
-                await updateDoc(doc(db, "signupRequests", uid), {
-                    status: actionStatus,
+                batch.update(doc(db, "signupRequests", req.id), {
+                    status: status,
                     approvedBy: currentUserName,
-                    approvedAt: new Date().toISOString()
+                    approvedAt: now
                 });
 
+                await batch.commit();
+                showToast(status === "approved" ? `${req.name} added to the class!` : "Request rejected.");
                 await fetchApprovals();
-                await refreshDashboard();
+                await fetchStudents();
             } catch (error) {
-                console.error("Action error:", error);
-                alert("An error occurred processing that request.");
+                console.error("Approval decision error:", error);
+                showToast("Could not process request.");
             }
         }
 
-        // ====== MODAL & TREASURER CONTROLS ======
-        const modal = document.getElementById('paymentModal');
-        function openPaymentModal(studentId, name, balance) {
-            currentPaymentStudentId = studentId; currentPaymentStudentBalance = balance;
-            document.getElementById('modalStudentName').innerText = name;
-            document.getElementById('modalStudentBalance').innerText = balance.toFixed(2);
-            document.getElementById('paymentInput').value = '';
-            document.getElementById('paymentDescription').value = '';
-            document.getElementById('receiptImage').value = '';
-            document.getElementById('paymentStatus').style.display = 'none';
-            modal.style.display = 'block';
+        // ===== TREASURER FINANCIAL MODALS =====
+        function openPaymentModal(student) {
+            currentPaymentStudent = student;
+            document.getElementById("modalStudentName").textContent = student.name;
+            document.getElementById("modalStudentBalance").textContent = money(Math.max(0, safeNumber(student.balance_due)));
+            document.getElementById("paymentDescription").value = "";
+            document.getElementById("paymentInput").value = "";
+            document.getElementById("receiptImage").value = "";
+            hideStatus("paymentStatus");
+            openModal("paymentModal");
         }
 
-        document.getElementById('cancelPaymentBtn').addEventListener('click', () => { modal.style.display = 'none'; });
+        async function uploadToCloudinary(file) {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+                method: "POST",
+                body: formData
+            });
+            if (!response.ok) throw new Error("Receipt upload failed.");
+            const data = await response.json();
+            return data.secure_url || null;
+        }
 
-        document.getElementById('confirmPaymentBtn').addEventListener('click', async () => {
-            const paymentAmount = safeNumber(document.getElementById('paymentInput').value);
-            const description = document.getElementById('paymentDescription').value.trim();
-            const fileInput = document.getElementById('receiptImage');
-            const button = document.getElementById('confirmPaymentBtn');
+        document.getElementById("confirmPaymentBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !currentPaymentStudent) return;
+            const amount = safeNumber(document.getElementById("paymentInput").value);
+            const description = document.getElementById("paymentDescription").value.trim();
+            const fileInput = document.getElementById("receiptImage");
+            const currentBal = Math.max(0, safeNumber(currentPaymentStudent.balance_due));
+            const btn = document.getElementById("confirmPaymentBtn");
 
-            if (paymentAmount <= 0) { showStatus('paymentStatus', "Enter a valid amount.", "red"); return; }
-            if (paymentAmount > currentPaymentStudentBalance) { showStatus('paymentStatus', "Payment cannot be greater than the student's current balance.", "red"); return; }
-            if (!description) { showStatus('paymentStatus', "Enter what the payment is for.", "red"); return; }
+            if (currentBal <= 0) { showStatus("paymentStatus", "This member has no outstanding balance.", true); return; }
+            if (amount <= 0) { showStatus("paymentStatus", "Enter a valid amount.", true); return; }
+            if (amount > currentBal) { showStatus("paymentStatus", "Payment cannot exceed current balance.", true); return; }
+            if (!description) { showStatus("paymentStatus", "Enter what this payment is for.", true); return; }
 
-            showStatus('paymentStatus', "Processing...", "#333");
-            button.disabled = true;
+            btn.disabled = true;
+            showStatus("paymentStatus", "Processing payment...");
 
             try {
                 let receiptUrl = null;
                 if (fileInput.files.length > 0) {
-                    showStatus('paymentStatus', "Uploading receipt image...", "#333");
-                    const formData = new FormData();
-                    formData.append('file', fileInput.files[0]);
-                    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-                    const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
-                    if (!uploadResponse.ok) throw new Error("Receipt upload failed.");
-                    const uploadData = await uploadResponse.json();
-                    if (uploadData.secure_url) receiptUrl = uploadData.secure_url;
+                    showStatus("paymentStatus", "Uploading receipt...");
+                    receiptUrl = await uploadToCloudinary(fileInput.files[0]);
                 }
 
-                const newBalance = Math.max(0, currentPaymentStudentBalance - paymentAmount);
-                await updateDoc(doc(db, studentsPath, currentPaymentStudentId), { balance_due: newBalance });
-                await addDoc(collection(db, transactionsPath), {
-                    student_id: currentPaymentStudentId,
-                    student_name: document.getElementById('modalStudentName').innerText,
-                    fund_name: description, amount_paid: paymentAmount,
-                    date: new Date().toISOString(), type: 'cash_receipt', receipt_url: receiptUrl
+                const newBalance = Math.max(0, currentBal - amount);
+                const batch = writeBatch(db);
+                batch.update(doc(db, studentsPath(), currentPaymentStudent.id), { balance_due: newBalance });
+                batch.set(doc(collection(db, transactionsPath())), {
+                    student_id: currentPaymentStudent.id,
+                    student_name: currentPaymentStudent.name,
+                    fund_name: description,
+                    amount_paid: amount,
+                    date: new Date().toISOString(),
+                    type: "cash_receipt",
+                    receipt_url: receiptUrl
                 });
+                await batch.commit();
 
-                modal.style.display = 'none';
+                closeModal("paymentModal");
+                showToast(`Received ${money(amount)} from ${currentPaymentStudent.name}.`);
                 await refreshDashboard();
-            } catch (error) { showStatus('paymentStatus', "Error: " + error.message, "red"); } finally { button.disabled = false; }
+            } catch (error) {
+                showStatus("paymentStatus", error.message || "Payment failed.", true);
+            } finally {
+                btn.disabled = false;
+            }
         });
 
-        if (isAdmin) {
-            document.getElementById('declareCollectionBtn').addEventListener('click', async () => {
-                const nameInput = document.getElementById('collectionName'); const amountInput = document.getElementById('collectionAmount');
-                const name = nameInput.value.trim(); const amountVal = safeNumber(amountInput.value);
+        // Quick Action Openers
+        document.getElementById("openCollectionModalBtn").addEventListener("click", () => {
+            document.getElementById("collectionName").value = "";
+            document.getElementById("collectionAmount").value = "";
+            hideStatus("collectionStatus");
+            openModal("collectionModal");
+        });
 
-                if (!name || amountVal <= 0) { showStatus('collectionStatus', "Enter a collection name and a valid amount.", "red"); return; }
-                showStatus('collectionStatus', "Updating...", "#333");
+        document.getElementById("openAssetModalBtn").addEventListener("click", () => {
+            document.getElementById("assetAmount").value = "";
+            document.getElementById("assetReason").value = "";
+            hideStatus("assetStatus");
+            openModal("assetModal");
+        });
 
-                try {
-                    const querySnapshot = await getDocs(collection(db, studentsPath));
-                    const updatePromises = [];
-                    querySnapshot.forEach(studentDoc => {
-                        const currentBalance = safeNumber(studentDoc.data().balance_due);
-                        updatePromises.push(updateDoc(doc(db, studentsPath, studentDoc.id), { balance_due: currentBalance + amountVal }));
-                    });
-                    await Promise.all(updatePromises);
-                    showStatus('collectionStatus', `${money(amountVal)} charged to all students!`, "green");
-                    nameInput.value = ''; amountInput.value = '';
-                    await refreshDashboard();
-                } catch (error) { showStatus('collectionStatus', "Error: " + error.message, "red"); }
-            });
-
-            document.getElementById('addAssetBtn').addEventListener('click', async () => {
-                const amountInput = document.getElementById('assetAmount'); const reasonInput = document.getElementById('assetReason');
-                const amount = safeNumber(amountInput.value); const reason = reasonInput.value.trim();
-
-                if (amount <= 0 || !reason) { showStatus('assetStatus', "Enter a valid amount and reason.", "red"); return; }
-                showStatus('assetStatus', "Adding asset...", "#333");
-
-                try {
-                    await addDoc(collection(db, assetsPath), { amount, reason, date: new Date().toISOString(), type: 'asset_addition' });
-                    showStatus('assetStatus', `${money(amount)} added to class assets.`, "green");
-                    amountInput.value = ''; reasonInput.value = '';
-                    await refreshDashboard();
-                } catch (error) { showStatus('assetStatus', "Error: " + error.message, "red"); }
-            });
-
-            document.getElementById('recordExpenseBtn').addEventListener('click', async () => {
-                const dateInput = document.getElementById('expenseDate'); const payeeInput = document.getElementById('expensePayee');
-                const reasonInput = document.getElementById('expenseReason'); const amountInput = document.getElementById('expenseAmount');
-                const receiptInput = document.getElementById('expenseReceiptImage'); const amountVal = safeNumber(amountInput.value);
-
-                if (!dateInput.value || !payeeInput.value.trim() || !reasonInput.value.trim() || amountVal <= 0) { showStatus('expenseStatus', "Complete all expense fields with a valid amount.", "red"); return; }
-                const summary = await getFundSummary();
-                if (amountVal > summary.currentAssets) { showStatus('expenseStatus', `Insufficient available cash/assets. Current available: ${money(summary.currentAssets)}.`, "red"); return; }
-
-                showStatus('expenseStatus', "Recording expense...", "#333");
-
-                try {
-                    let receiptUrl = null;
-                    if (receiptInput.files.length > 0) {
-                        showStatus('expenseStatus', "Uploading receipt image...", "#333");
-                        const formData = new FormData(); formData.append('file', receiptInput.files[0]); formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-                        const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
-                        if (!uploadResponse.ok) throw new Error("Receipt upload failed.");
-                        const uploadData = await uploadResponse.json();
-                        receiptUrl = uploadData.secure_url || null;
-                    }
-
-                    await addDoc(collection(db, disbursementsPath), {
-                        date: new Date(`${dateInput.value}T12:00:00`).toISOString(), payee: payeeInput.value.trim(),
-                        reason: reasonInput.value.trim(), amount: amountVal, type: 'expense', receipt_url: receiptUrl
-                    });
-
-                    showStatus('expenseStatus', `${money(amountVal)} expense recorded${receiptUrl ? ' with receipt.' : '.'}`, "green");
-                    payeeInput.value = ''; reasonInput.value = ''; amountInput.value = ''; receiptInput.value = '';
-                    document.getElementById('expenseReceiptPreview').innerHTML = 'No receipt selected.';
-                    await refreshDashboard();
-                } catch (error) { showStatus('expenseStatus', "Error: " + error.message, "red"); }
-            });
-
-            document.getElementById('expenseReceiptImage').addEventListener('change', event => {
-                const file = event.target.files[0]; const preview = document.getElementById('expenseReceiptPreview');
-                if (!file) { preview.innerText = 'No receipt selected.'; return; }
-                if (!file.type.startsWith('image/')) { preview.innerText = 'Please select an image file.'; event.target.value = ''; return; }
-                
-                preview.innerHTML = '';
-                const img = document.createElement('img'); img.className = 'receipt-thumb'; img.src = URL.createObjectURL(file);
-                preview.appendChild(img);
-                const textNode = document.createElement('span'); textNode.style.marginLeft = '8px'; textNode.innerText = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-                preview.appendChild(textNode);
-            });
-            
-            const refreshBtn = document.getElementById('refreshDashboardBtn');
-            if (refreshBtn) refreshBtn.addEventListener('click', refreshDashboard);
+        function openExpenseModal() {
+            document.getElementById("expenseDate").valueAsDate = new Date();
+            document.getElementById("expensePayee").value = "";
+            document.getElementById("expenseReason").value = "";
+            document.getElementById("expenseAmount").value = "";
+            document.getElementById("expenseReceiptImage").value = "";
+            document.getElementById("expenseReceiptPreview").textContent = "No receipt selected.";
+            hideStatus("expenseStatus");
+            openModal("expenseModal");
         }
+        document.getElementById("openExpenseQuickBtn").addEventListener("click", openExpenseModal);
+        document.getElementById("openExpenseTabBtn").addEventListener("click", openExpenseModal);
 
-        // ====== CLASS DELETION LOGIC ======
-        let isDeletingClass = false;
-        let deleteInterval;
-        const deleteClassBtn = document.getElementById('deleteClassBtn');
+        // Declare Collection
+        document.getElementById("declareCollectionBtn").addEventListener("click", async () => {
+            if (!isTreasurer()) return;
+            const name = document.getElementById("collectionName").value.trim();
+            const amountVal = safeNumber(document.getElementById("collectionAmount").value);
+            const btn = document.getElementById("declareCollectionBtn");
 
-        if (userRole === 'admin') {
-            deleteClassBtn.style.display = 'block';
-            
-            deleteClassBtn.addEventListener('click', async () => {
-                if (isDeletingClass) {
-                    clearInterval(deleteInterval);
-                    isDeletingClass = false;
-                    deleteClassBtn.innerText = 'Delete Class';
-                    deleteClassBtn.style.backgroundColor = '#8b0000';
+            if (!name || amountVal <= 0) {
+                showStatus("collectionStatus", "Enter a collection name and valid amount.", true);
+                return;
+            }
+
+            btn.disabled = true;
+            showStatus("collectionStatus", "Applying collection...");
+
+            try {
+                const snap = await getDocs(collection(db, studentsPath()));
+                const batch = writeBatch(db);
+                let chargedCount = 0;
+
+                snap.forEach(studentDoc => {
+                    const data = studentDoc.data();
+                    if (data.includeInCollections === false) return;
+                    const bal = Math.max(0, safeNumber(data.balance_due));
+                    batch.update(doc(db, studentsPath(), studentDoc.id), { balance_due: bal + amountVal });
+                    chargedCount++;
+                });
+
+                batch.set(doc(collection(db, auditLogPath())), {
+                    action: "COLLECTION_DECLARED",
+                    actor: currentUserName,
+                    target: name,
+                    details: `Declared "${name}" (${money(amountVal)}) to ${chargedCount} member${chargedCount === 1 ? "" : "s"}`,
+                    date: new Date().toISOString()
+                });
+
+                await batch.commit();
+                closeModal("collectionModal");
+                showToast(`Charged ${money(amountVal)} to ${chargedCount} member${chargedCount === 1 ? "" : "s"}.`);
+                await refreshDashboard();
+            } catch (error) {
+                showStatus("collectionStatus", error.message || "Error declaring collection.", true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Add Cash / Asset
+        document.getElementById("addAssetBtn").addEventListener("click", async () => {
+            if (!isTreasurer()) return;
+            const amount = safeNumber(document.getElementById("assetAmount").value);
+            const reason = document.getElementById("assetReason").value.trim();
+            const btn = document.getElementById("addAssetBtn");
+
+            if (amount <= 0 || !reason) {
+                showStatus("assetStatus", "Enter a valid amount and reason.", true);
+                return;
+            }
+
+            btn.disabled = true;
+            showStatus("assetStatus", "Saving asset...");
+
+            try {
+                await addDoc(collection(db, assetsPath()), {
+                    amount,
+                    reason,
+                    date: new Date().toISOString(),
+                    type: "asset_addition"
+                });
+                closeModal("assetModal");
+                showToast(`${money(amount)} added to class assets.`);
+                await refreshDashboard();
+            } catch (error) {
+                showStatus("assetStatus", error.message || "Failed to add asset.", true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Expense Receipt Preview
+        document.getElementById("expenseReceiptImage").addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            const preview = document.getElementById("expenseReceiptPreview");
+            if (!file) { preview.textContent = "No receipt selected."; return; }
+            if (!file.type.startsWith("image/")) {
+                preview.textContent = "Please choose an image file.";
+                event.target.value = "";
+                return;
+            }
+            preview.innerHTML = "";
+            const img = document.createElement("img");
+            img.className = "receipt-thumb";
+            img.src = URL.createObjectURL(file);
+            preview.appendChild(img);
+            const span = document.createElement("span");
+            span.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+            preview.appendChild(span);
+        });
+
+        // Record Expense (with fixed overdraft check)
+        document.getElementById("recordExpenseBtn").addEventListener("click", async () => {
+            if (!isTreasurer()) return;
+            const dateVal = document.getElementById("expenseDate").value;
+            const payee = document.getElementById("expensePayee").value.trim();
+            const reason = document.getElementById("expenseReason").value.trim();
+            const amountVal = safeNumber(document.getElementById("expenseAmount").value);
+            const receiptInput = document.getElementById("expenseReceiptImage");
+            const btn = document.getElementById("recordExpenseBtn");
+
+            if (!dateVal || !payee || !reason || amountVal <= 0) {
+                showStatus("expenseStatus", "Complete all fields with a valid amount.", true);
+                return;
+            }
+
+            btn.disabled = true;
+            showStatus("expenseStatus", "Checking available funds...");
+
+            try {
+                const summary = await getFundSummary();
+                if (amountVal > summary.currentAssets) {
+                    showStatus("expenseStatus", `Insufficient cash. Available: ${money(summary.currentAssets)}.`, true);
+                    btn.disabled = false;
                     return;
                 }
 
-                if (confirm("WARNING: This will permanently delete ALL students, transactions, expenses, and history for this class. Are you sure you want to proceed?")) {
-                    isDeletingClass = true;
-                    let timeLeft = 3;
-                    deleteClassBtn.innerText = `Cancel Deletion (${timeLeft}s)`;
-                    deleteClassBtn.style.backgroundColor = '#f39c12';
-
-                    deleteInterval = setInterval(async () => {
-                        timeLeft--;
-                        if (timeLeft > 0) {
-                            deleteClassBtn.innerText = `Cancel Deletion (${timeLeft}s)`;
-                        } else {
-                            clearInterval(deleteInterval);
-                            deleteClassBtn.innerText = 'Deleting Class...';
-                            deleteClassBtn.disabled = true;
-                            await executeClassDeletion();
-                        }
-                    }, 1000);
+                let receiptUrl = null;
+                if (receiptInput.files.length > 0) {
+                    showStatus("expenseStatus", "Uploading receipt...");
+                    receiptUrl = await uploadToCloudinary(receiptInput.files[0]);
                 }
-            });
+
+                showStatus("expenseStatus", "Recording expense...");
+                await addDoc(collection(db, disbursementsPath()), {
+                    date: new Date(`${dateVal}T12:00:00`).toISOString(),
+                    payee,
+                    reason,
+                    amount: amountVal,
+                    type: "expense",
+                    receipt_url: receiptUrl
+                });
+
+                closeModal("expenseModal");
+                showToast(`Recorded ${money(amountVal)} expense.`);
+                await refreshDashboard();
+            } catch (error) {
+                showStatus("expenseStatus", error.message || "Failed to record expense.", true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ===== MEMBER ACTIONS SHEET (STRICT 1-AUDITOR + ATOMIC TREASURER HANDOVER) =====
+        function openMemberActionsSheet(student) {
+            selectedMember = student;
+            const role = student.role || "student";
+            const isSelf = student.uid && currentUser && student.uid === currentUser.uid;
+            const hasUid = Boolean(student.uid);
+
+            document.getElementById("actionMemberName").textContent = student.name;
+            const roleBadge = document.getElementById("actionMemberRole");
+            roleBadge.textContent = role.toUpperCase();
+            roleBadge.className = roleBadgeClass(role);
+
+            document.getElementById("actToggleCollectionTitle").textContent =
+                student.includeInCollections === false ? "Include in Collections" : "Exclude from Collections";
+
+            const auditorBtn = document.getElementById("actAuditorBtn");
+            const transferBtn = document.getElementById("actTransferBtn");
+            const removeBtn = document.getElementById("actRemoveMemberBtn");
+
+            if (!isSelf && hasUid && role !== "treasurer") {
+                auditorBtn.classList.remove("hidden");
+                transferBtn.classList.remove("hidden");
+                if (role === "auditor") {
+                    document.getElementById("actAuditorTitle").textContent = "Remove Auditor Role";
+                    document.getElementById("actAuditorDesc").textContent = "Demote back to standard Student role";
+                } else {
+                    document.getElementById("actAuditorTitle").textContent = "Set as Class Auditor";
+                    document.getElementById("actAuditorDesc").textContent = "Grants read-only audit access (auto-demotes any current Auditor)";
+                }
+            } else {
+                auditorBtn.classList.add("hidden");
+                transferBtn.classList.add("hidden");
+            }
+
+            removeBtn.classList.toggle("hidden", isSelf || role === "treasurer");
+            openModal("memberActionsModal");
         }
 
-        async function executeClassDeletion() {
+        // Edit Name
+        document.getElementById("actEditNameBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !selectedMember) return;
+            const newName = prompt("Updated display name:", selectedMember.name);
+            if (!newName || !newName.trim() || newName.trim() === selectedMember.name) return;
+
             try {
-                const paths = [studentsPath, transactionsPath, disbursementsPath, assetsPath];
-                for (const path of paths) {
-                    const snap = await getDocs(collection(db, path));
-                    const promises = [];
-                    snap.forEach(d => promises.push(deleteDoc(doc(db, path, d.id))));
-                    await Promise.all(promises);
+                const clean = newName.trim();
+                const batch = writeBatch(db);
+                batch.update(doc(db, studentsPath(), selectedMember.id), { name: clean });
+                if (selectedMember.uid) {
+                    batch.update(doc(db, "users", selectedMember.uid), { name: clean });
+                }
+                if (selectedMember.uid === currentClassData?.treasurerUid) {
+                    batch.update(doc(db, "classes", currentClassId), { treasurerName: clean });
+                }
+                if (selectedMember.uid === currentClassData?.auditorUid) {
+                    batch.update(doc(db, "classes", currentClassId), { auditorName: clean });
+                }
+                await batch.commit();
+                closeModal("memberActionsModal");
+                showToast("Member name updated.");
+                await fetchStudents();
+            } catch (err) {
+                console.error(err);
+                showToast("Could not update name.");
+            }
+        });
+
+        // Toggle Collection Inclusion
+        document.getElementById("actToggleCollectionBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !selectedMember) return;
+            const nextState = selectedMember.includeInCollections === false;
+            try {
+                await updateDoc(doc(db, studentsPath(), selectedMember.id), { includeInCollections: nextState });
+                closeModal("memberActionsModal");
+                showToast(nextState ? `${selectedMember.name} included in collections.` : `${selectedMember.name} excluded from future collections.`);
+                await fetchStudents();
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to update setting.");
+            }
+        });
+
+        // Strict 1-Auditor Assignment / Reassignment / Demotion (Atomic Batch)
+        document.getElementById("actAuditorBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !selectedMember || !selectedMember.uid) return;
+            const target = selectedMember;
+            const isCurrentlyAuditor = target.role === "auditor";
+            const msg = isCurrentlyAuditor
+                ? `Remove ${target.name} as Class Auditor?`
+                : `Assign ${target.name} as Class Auditor?${currentClassData?.auditorName ? ` (${currentClassData.auditorName} will automatically return to Student.)` : ""}`;
+
+            if (!confirm(msg)) return;
+
+            try {
+                const now = new Date().toISOString();
+                const batch = writeBatch(db);
+
+                if (isCurrentlyAuditor) {
+                    batch.update(doc(db, "users", target.uid), { role: "student" });
+                    batch.update(doc(db, studentsPath(), target.id), { role: "student" });
+                    batch.update(doc(db, "classes", currentClassId), {
+                        auditorUid: null,
+                        auditorName: null,
+                        updatedAt: now
+                    });
+                    batch.set(doc(collection(db, auditLogPath())), {
+                        action: "AUDITOR_REMOVED",
+                        actor: currentUserName,
+                        target: target.name,
+                        details: `${target.name} was removed as Class Auditor by ${currentUserName}`,
+                        date: now
+                    });
+                } else {
+                    // Auto-demote any existing Auditor so there is strictly 1 Auditor at a time
+                    const prevAuditorUid = currentClassData?.auditorUid;
+                    if (prevAuditorUid && prevAuditorUid !== target.uid) {
+                        batch.update(doc(db, "users", prevAuditorUid), { role: "student" });
+                        const prevStudent = cachedStudents.find(s => s.uid === prevAuditorUid);
+                        if (prevStudent) {
+                            batch.update(doc(db, studentsPath(), prevStudent.id), { role: "student" });
+                        }
+                    }
+
+                    batch.update(doc(db, "users", target.uid), { role: "auditor" });
+                    batch.update(doc(db, studentsPath(), target.id), { role: "auditor" });
+                    batch.update(doc(db, "classes", currentClassId), {
+                        auditorUid: target.uid,
+                        auditorName: target.name,
+                        updatedAt: now
+                    });
+                    batch.set(doc(collection(db, auditLogPath())), {
+                        action: "AUDITOR_ASSIGNED",
+                        actor: currentUserName,
+                        target: target.name,
+                        details: `${target.name} was assigned as Class Auditor by ${currentUserName}`,
+                        date: now
+                    });
                 }
 
-                const reqSnap = await getDocs(query(collection(db, "signupRequests"), where("requestedClass", "==", userClass)));
-                const reqPromises = [];
-                reqSnap.forEach(d => reqPromises.push(deleteDoc(doc(db, "signupRequests", d.id))));
-                await Promise.all(reqPromises);
+                await batch.commit();
+                closeModal("memberActionsModal");
+                showToast(isCurrentlyAuditor ? `${target.name} is now a Student.` : `${target.name} is now the Class Auditor.`);
+                await fetchStudents();
+            } catch (err) {
+                console.error("Auditor update error:", err);
+                showToast("Could not update Auditor role.");
+            }
+        });
 
-                alert("Class deleted successfully. You will now be logged out.");
+        // Open Atomic Treasurer Transfer Modal
+        document.getElementById("actTransferBtn").addEventListener("click", () => {
+            if (!isTreasurer() || !selectedMember || !selectedMember.uid) return;
+            closeModal("memberActionsModal");
+            document.getElementById("transferTargetName").textContent = selectedMember.name;
+            document.getElementById("transferConfirmInput").value = "";
+            hideStatus("transferStatus");
+            openModal("transferModal");
+        });
+
+        // Execute Atomic Treasurer Handover (4-step Firestore writeBatch)
+        document.getElementById("confirmTransferBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !selectedMember || !selectedMember.uid) return;
+            const typed = document.getElementById("transferConfirmInput").value.trim().toUpperCase();
+            const btn = document.getElementById("confirmTransferBtn");
+
+            if (typed !== "TRANSFER") {
+                showStatus("transferStatus", 'Please type "TRANSFER" to confirm handover.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            showStatus("transferStatus", "Transferring Treasurer authority...");
+
+            try {
+                const target = selectedMember;
+                const oldUid = currentUser.uid;
+                const oldName = currentUserName;
+                const now = new Date().toISOString();
+
+                const myStudentRecord = cachedStudents.find(s => s.id === currentStudentId || s.uid === oldUid);
+                const batch = writeBatch(db);
+
+                // 1. Promote chosen student's user & roster docs to Treasurer
+                batch.update(doc(db, "users", target.uid), { role: "treasurer" });
+                batch.update(doc(db, studentsPath(), target.id), { role: "treasurer" });
+
+                // 2. Demote outgoing Treasurer's user & roster docs to Student
+                batch.update(doc(db, "users", oldUid), { role: "student" });
+                if (myStudentRecord) {
+                    batch.update(doc(db, studentsPath(), myStudentRecord.id), { role: "student" });
+                }
+
+                // 3. Update class metadata (and clear Auditor slot if recipient was previously Auditor)
+                const classUpdate = {
+                    treasurerUid: target.uid,
+                    treasurerName: target.name,
+                    updatedAt: now
+                };
+                if (currentClassData?.auditorUid === target.uid) {
+                    classUpdate.auditorUid = null;
+                    classUpdate.auditorName = null;
+                }
+                batch.update(doc(db, "classes", currentClassId), classUpdate);
+
+                // 4. Write permanent handover entry to auditLog inside the same atomic batch
+                batch.set(doc(collection(db, auditLogPath())), {
+                    action: "TREASURER_TRANSFER",
+                    actor: oldName,
+                    target: target.name,
+                    details: `Treasurer role transferred from ${oldName} to ${target.name}`,
+                    date: now
+                });
+
+                await batch.commit();
+                closeModal("transferModal");
+                showToast(`Treasurer role transferred to ${target.name}.`);
+            } catch (err) {
+                console.error("Transfer error:", err);
+                showStatus("transferStatus", err.message || "Handover failed.", true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Remove Student from Roster
+        document.getElementById("actRemoveMemberBtn").addEventListener("click", async () => {
+            if (!isTreasurer() || !selectedMember) return;
+            const target = selectedMember;
+            if (!confirm(`Remove ${target.name} from the class roster? Past payment history will remain in the ledger.`)) return;
+
+            try {
+                const batch = writeBatch(db);
+                batch.delete(doc(db, studentsPath(), target.id));
+
+                if (target.uid && currentClassData?.auditorUid === target.uid) {
+                    batch.update(doc(db, "classes", currentClassId), {
+                        auditorUid: null,
+                        auditorName: null,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+                if (target.uid) {
+                    batch.update(doc(db, "users", target.uid), { role: "student", approved: false });
+                }
+
+                await batch.commit();
+                closeModal("memberActionsModal");
+                showToast(`${target.name} removed from roster.`);
+                await refreshDashboard();
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to remove member.");
+            }
+        });
+
+        // ===== SETTINGS, LOGOUT & CLASS DELETION =====
+        document.getElementById("mobileSettingsBtn").addEventListener("click", () => openModal("settingsModal"));
+        document.getElementById("settingsRefreshBtn").addEventListener("click", () => {
+            closeModal("settingsModal");
+            refreshCurrentTab();
+            showToast("Refreshed.");
+        });
+        document.getElementById("refreshAllBtn").addEventListener("click", () => {
+            refreshCurrentTab();
+            showToast("Refreshed.");
+        });
+        document.getElementById("refreshHistoryBtn").addEventListener("click", fetchGeneralHistory);
+
+        async function handleLogout() {
+            cleanupListeners();
+            await signOut(auth);
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+        document.getElementById("sidebarLogoutBtn").addEventListener("click", handleLogout);
+        document.getElementById("settingsLogoutBtn").addEventListener("click", handleLogout);
+
+        function openDeleteClassModal() {
+            if (!isTreasurer()) return;
+            closeModal("settingsModal");
+            document.getElementById("deleteClassNameLabel").textContent = currentClassName;
+            document.getElementById("deleteClassConfirmInput").value = "";
+            document.getElementById("deleteClassConfirmInput").placeholder = currentClassName;
+            hideStatus("deleteClassStatus");
+            openModal("deleteClassModal");
+        }
+        document.getElementById("sidebarDeleteClassBtn").addEventListener("click", openDeleteClassModal);
+        document.getElementById("settingsDeleteClassBtn").addEventListener("click", openDeleteClassModal);
+
+        document.getElementById("executeDeleteClassBtn").addEventListener("click", async () => {
+            if (!isTreasurer()) return;
+            const typed = document.getElementById("deleteClassConfirmInput").value.trim();
+            const btn = document.getElementById("executeDeleteClassBtn");
+
+            if (typed !== currentClassName) {
+                showStatus("deleteClassStatus", `Type "${currentClassName}" exactly to confirm.`, true);
+                return;
+            }
+
+            btn.disabled = true;
+            showStatus("deleteClassStatus", "Deleting all class data...");
+
+            try {
+                // Delete other members' profiles first while Treasurer permissions are active
+                const otherUids = cachedStudents
+                    .map(s => s.uid)
+                    .filter(uid => uid && uid !== currentUser.uid);
+                await Promise.all(otherUids.map(uid => deleteDoc(doc(db, "users", uid)).catch(() => {})));
+
+                const subPaths = [studentsPath(), transactionsPath(), disbursementsPath(), assetsPath(), auditLogPath()];
+                for (const path of subPaths) {
+                    const snap = await getDocs(collection(db, path));
+                    await Promise.all(snap.docs.map(d => deleteDoc(doc(db, path, d.id))));
+                }
+
+                const reqSnap = await getDocs(query(collection(db, "signupRequests"), where("requestedClass", "==", currentClassId)));
+                await Promise.all(reqSnap.docs.map(d => deleteDoc(doc(db, "signupRequests", d.id))));
+
+                // Delete main class document and current Treasurer user profile last
+                await deleteDoc(doc(db, "classes", currentClassId));
+                await deleteDoc(doc(db, "users", currentUser.uid));
+
+                cleanupListeners();
+                await signOut(auth);
                 sessionStorage.clear();
                 window.location.href = "index.html";
             } catch (error) {
-                console.error("Error deleting class:", error);
-                alert("Failed to completely delete the class.");
-                isDeletingClass = false;
-                deleteClassBtn.innerText = 'Delete Class';
-                deleteClassBtn.style.backgroundColor = '#8b0000';
-                deleteClassBtn.disabled = false;
+                console.error("Delete class error:", error);
+                showStatus("deleteClassStatus", error.message || "Failed to delete class.", true);
+                btn.disabled = false;
             }
-        }
-
-        document.getElementById('refreshHistoryBtn').addEventListener('click', fetchGeneralHistory);
-        document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.clear(); window.location.href = "index.html"; });
-
-        refreshDashboard().catch(error => console.error("Initial dashboard load error:", error));
-        fetchGeneralHistory().catch(error => console.error("Initial history load error:", error));
+        });
     </script>
 </body>
 </html>

@@ -2,88 +2,525 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Class Ledger - Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tala Fund — Welcome</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-container { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 350px; }
-        h2 { text-align: center; color: #333; margin-bottom: 20px; }
-        input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button:hover { background-color: #1a252f; }
-        .error { font-size: 14px; text-align: center; display: none; margin-top: 15px; font-weight: bold; }
-        .toggle-text { text-align: center; margin-top: 15px; font-size: 14px; color: #555; }
-        .toggle-text a { color: #3498db; text-decoration: none; cursor: pointer; font-weight: bold; }
+        :root {
+            --primary: #176b4d;
+            --primary-dark: #0e5139;
+            --primary-mid: #25845f;
+            --green: #39a96b;
+            --bg: #f3faf6;
+            --surface: #ffffff;
+            --mint: #f1fbf5;
+            --soft-green: #e7f6ee;
+            --text: #183229;
+            --muted: #6c8279;
+            --line: #dcebe2;
+            --danger: #d65454;
+            --warning: #b87616;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(57, 169, 107, 0.16), transparent 22rem),
+                radial-gradient(circle at 90% 92%, rgba(23, 107, 77, 0.11), transparent 24rem),
+                var(--bg);
+        }
+
+        body::before, body::after {
+            content: '✦';
+            position: fixed;
+            color: rgba(57, 169, 107, 0.16);
+            pointer-events: none;
+            font-size: 28px;
+        }
+        body::before { top: 8%; left: 7%; }
+        body::after { right: 8%; bottom: 8%; }
+
+        .hidden { display: none !important; }
+
+        .auth-card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 28px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--line);
+            box-shadow: 0 22px 55px rgba(23, 107, 77, 0.12);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            animation: cardIn 0.25s ease;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card::before {
+            content: '✦';
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            color: #b7e9ca;
+            font-size: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 20px;
+            background: linear-gradient(145deg, #45b978, var(--primary));
+            box-shadow: 0 10px 22px rgba(23, 107, 77, 0.22);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font: 800 20px/1 'Manrope', sans-serif;
+            letter-spacing: -0.04em;
+        }
+
+        .brand-sub {
+            margin: 5px 0 0;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        h2 {
+            margin: 0 0 6px;
+            font: 800 24px/1.2 'Manrope', sans-serif;
+            letter-spacing: -0.04em;
+            color: var(--text);
+        }
+
+        h2::after {
+            content: '✦';
+            color: var(--green);
+            font-size: 0.65em;
+            margin-left: 6px;
+        }
+
+        .subtitle {
+            margin: 0 0 20px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+
+        /* Segmented Mode Switcher */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            background: var(--soft-green);
+            border: 1px solid var(--line);
+        }
+
+        .seg-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: transparent;
+            color: var(--muted);
+            font: 700 13px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--surface);
+            color: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(23, 107, 77, 0.10);
+        }
+
+        .field { margin-bottom: 12px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .label-row label { margin-bottom: 0; }
+
+        .forgot-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-mid);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-link:hover { text-decoration: underline; }
+
+        .field input[type="text"],
+        .field input[type="email"],
+        .field input[type="password"] {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: #fbfefc;
+            color: var(--text);
+            font: 500 14.5px/1.2 'DM Sans', sans-serif;
+            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: #44b77a;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(57, 169, 107, 0.11);
+        }
+
+        .code-input {
+            font-family: 'JetBrains Mono', monospace !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.10em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .field-hint {
+            margin: 6px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .check-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 13px;
+            margin: 10px 0 14px;
+            border-radius: 13px;
+            background: var(--mint);
+            border: 1px solid var(--line);
+            cursor: pointer;
+        }
+
+        .check-card input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 1px 0 0;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .check-card span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.35;
+        }
+
+        .check-card small {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            font-weight: 400;
+            color: var(--muted);
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-height: 48px;
+            padding: 13px 16px;
+            margin-top: 6px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #2f9e65, var(--primary));
+            color: #fff;
+            font: 700 14.5px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(23, 107, 77, 0.18);
+            transition: transform 0.15s ease, opacity 0.15s;
+        }
+
+        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.65; cursor: wait; transform: none; }
+
+        .btn-secondary {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--mint);
+            color: var(--primary-dark);
+            font: 700 14px/1 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-secondary:hover { background: var(--soft-green); }
+
+        .banner {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 13px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .banner.show { display: block; }
+        .banner.error { background: #fdf1f1; border: 1px solid #f5d0d0; color: var(--danger); }
+        .banner.warning { background: #fff8eb; border: 1px solid #f4dfb4; color: var(--warning); }
+        .banner.success { background: #eaf7f0; border: 1px solid #cbe8d7; color: var(--primary-dark); }
+        .banner.info { background: #f2f8f5; border: 1px solid var(--line); color: var(--text); }
+
+        .toggle-text {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        .toggle-text a {
+            color: var(--primary-mid);
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
         .toggle-text a:hover { text-decoration: underline; }
-        
-        /* Hide signup form by default */
-        #signupSection { display: none; }
+
+        /* Success Card after Class Creation */
+        .code-display-box {
+            margin: 18px 0;
+            padding: 18px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #135d42, #0d4531);
+            color: #fff;
+            text-align: center;
+            box-shadow: 0 14px 28px rgba(14, 81, 57, 0.22);
+        }
+
+        .code-display-box small {
+            display: block;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #bae5ce;
+            margin-bottom: 8px;
+        }
+
+        .code-display-box strong {
+            display: block;
+            font: 700 26px/1.2 'JetBrains Mono', monospace;
+            letter-spacing: 0.10em;
+            color: #fff;
+        }
+
+        .code-display-box span {
+            display: block;
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #cdebd9;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 14px 12px; }
+            .auth-card { padding: 24px 18px; border-radius: 20px; }
+            h2 { font-size: 21px; }
+            .code-display-box strong { font-size: 22px; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="login-container">
-        <!-- SIGN IN SECTION -->
-        <div id="loginSection">
-            <h2>Ledger Login</h2>
-            <input type="email" id="loginEmail" placeholder="Email Address" required>
-            <input type="password" id="loginPassword" placeholder="Password" required>
-            <button id="loginBtn">Sign In</button>
-            <div id="loginMessage" class="error"></div>
-            <div class="toggle-text">
-                Need an account? <a id="showSignup">Sign Up</a>
+    <div class="auth-card">
+        <div class="brand">
+            <div class="brand-mark">✦</div>
+            <div>
+                <p class="brand-title">Tala Fund</p>
+                <p class="brand-sub">Student-run class fund ledger</p>
             </div>
         </div>
 
-        <!-- SIGN UP SECTION -->
-        <div id="signupSection" style="display: none;">
-            <h2>Request Access</h2>
-            <input type="text" id="signupName" placeholder="Full Name (Last Name, First Name)" required>
-            <input type="email" id="signupEmail" placeholder="Email Address" required>
-            <input type="password" id="signupPassword" placeholder="Create Password" required>
+        <!-- SECTION 1: SIGN IN -->
+        <section id="loginSection">
+            <h2>Welcome back</h2>
+            <p class="subtitle">Sign in to view your class balance, receipts, and fund updates.</p>
 
-            <!-- Role Selection (Wrapped in a container so we can hide it for class creators) -->
-            <div id="roleContainer">
-                <select id="signupRole" required>
-                    <option value="" disabled selected>Select Your Role</option>
-                    <option value="student">Student</option>
-                    <option value="treasurer">Treasurer</option>
-                    <option value="auditor">Auditor</option>
-                </select>
+            <div class="field">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" placeholder="you@email.com" autocomplete="email">
             </div>
 
-            <!-- Class Selection / Creation Toggle -->
-            <div style="margin: 10px 0;">
-                <label>
-                    <input type="checkbox" id="toggleCreateClass"> I want to create a new class instead
+            <div class="field">
+                <div class="label-row">
+                    <label for="loginPassword">Password</label>
+                    <a id="showReset" class="forgot-link">Forgot password?</a>
+                </div>
+                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+            </div>
+
+            <button id="loginBtn" class="btn-primary">Sign In</button>
+            <div id="loginMessage" class="banner"></div>
+
+            <div class="toggle-text">
+                New to Tala Fund? <a id="showSignup">Join or create a class</a>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SIGN UP (JOIN CLASS OR CREATE CLASS) -->
+        <section id="signupSection" class="hidden">
+            <h2 id="signupHeading">Join your class</h2>
+            <p class="subtitle" id="signupSubtext">Enter the Join Code from your Class Treasurer to request access as a Student.</p>
+
+            <!-- Segmented Mode Switcher -->
+            <div class="segmented" role="tablist">
+                <button type="button" id="modeJoinBtn" class="seg-btn active" role="tab" aria-selected="true">Join Class</button>
+                <button type="button" id="modeCreateBtn" class="seg-btn" role="tab" aria-selected="false">Create Class</button>
+            </div>
+
+            <div class="field">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" placeholder="Last Name, First Name" autocomplete="name">
+            </div>
+
+            <div class="field">
+                <label for="signupEmail">Email Address</label>
+                <input type="email" id="signupEmail" placeholder="you@email.com" autocomplete="email">
+            </div>
+
+            <div class="field">
+                <label for="signupPassword">Create Password</label>
+                <input type="password" id="signupPassword" placeholder="At least 6 characters" autocomplete="new-password">
+            </div>
+
+            <!-- JOIN EXISTING CLASS (STUDENT-ONLY) -->
+            <div id="joinClassFields">
+                <div class="field">
+                    <label for="joinCodeInput">Class Join Code</label>
+                    <input type="text" id="joinCodeInput" class="code-input" placeholder="ABM12A-7392" maxlength="20" autocomplete="off">
+                    <p class="field-hint">All new members join as Students. Your Treasurer can assign the Class Auditor from the roster after approval.</p>
+                </div>
+            </div>
+
+            <!-- CREATE NEW CLASS (AUTO-ASSIGNED TREASURER) -->
+            <div id="createClassFields" class="hidden">
+                <div class="field">
+                    <label for="newClassName">Class / Section Name</label>
+                    <input type="text" id="newClassName" placeholder="e.g., ABM 12-A" maxlength="40">
+                    <p class="field-hint">You will automatically become the Class Treasurer and receive a private Join Code to share with classmates.</p>
+                </div>
+
+                <label class="check-card" for="includeTreasurerCheckbox">
+                    <input type="checkbox" id="includeTreasurerCheckbox" checked>
+                    <span>
+                        Include me in class fund collections
+                        <small>Adds your own record to the Class Roster so your dues are tracked with everyone else.</small>
+                    </span>
                 </label>
             </div>
 
-            <!-- Existing Class Dropdown (Hidden if creating a class) -->
-            <div id="existingClassContainer">
-                <select id="signupClass">
-                    <option value="" disabled selected>Select Your Class</option>
-                </select>
-            </div>
+            <button id="signupBtn" class="btn-primary">Request Access</button>
+            <div id="signupMessage" class="banner"></div>
 
-            <!-- New Class Input (Hidden by default) -->
-            <div id="newClassContainer" style="display: none;">
-                <input type="text" id="newClassName" placeholder="Enter New Class Name (e.g., ABM 12-A)">
-            </div>
-
-            <button id="signupBtn">Submit Request</button>
-            <div id="signupMessage" class="error"></div>
             <div class="toggle-text">
-                Already have an account? <a id="showLogin">Sign In</a>
+                Already part of a class? <a id="showLogin">Sign in</a>
             </div>
-        </div>
+        </section>
+
+        <!-- SECTION 3: CLASS CREATED SUCCESS CARD -->
+        <section id="createdSuccessSection" class="hidden">
+            <h2>Class ready!</h2>
+            <p class="subtitle">Share this Join Code in your class group chat so your classmates can request to join.</p>
+
+            <div class="code-display-box">
+                <small>Class Join Code</small>
+                <strong id="createdJoinCodeText">------</strong>
+                <span id="createdClassNameText">Class Name</span>
+            </div>
+
+            <button id="copyCreatedCodeBtn" class="btn-secondary">Copy Join Code</button>
+            <button id="goToDashboardBtn" class="btn-primary">Go to Dashboard</button>
+        </section>
+
+        <!-- SECTION 4: FORGOT PASSWORD -->
+        <section id="resetSection" class="hidden">
+            <h2>Reset password</h2>
+            <p class="subtitle">Enter your registered email address and we will email you a link to set a new password.</p>
+
+            <div class="field">
+                <label for="resetEmail">Email Address</label>
+                <input type="email" id="resetEmail" placeholder="you@email.com" autocomplete="email">
+            </div>
+
+            <button id="sendResetBtn" class="btn-primary">Send Reset Link</button>
+            <div id="resetMessage" class="banner"></div>
+
+            <div class="toggle-text">
+                Remembered your password? <a id="backToLoginFromReset">Back to sign in</a>
+            </div>
+        </section>
     </div>
 
     <!-- Firebase SDKs (Modular v12.18.0) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-        import { getFirestore, collection, getDocs, setDoc, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            setDoc,
+            getDoc,
+            doc
+        } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAQ9fAP2-LVfbg7k32_furBaiMTCRXNG5I",
@@ -99,201 +536,404 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Function to fetch classes from Firestore and populate the dropdown
-        async function loadClasses() {
-            const classDropdown = document.getElementById("signupClass"); 
-            try {
-                const querySnapshot = await getDocs(collection(db, "classes"));
-                querySnapshot.forEach((doc) => {
-                    const option = document.createElement("option");
-                    option.value = doc.id; 
-                    option.text = doc.id;  
-                    classDropdown.appendChild(option);
-                });
-            } catch (error) {
-                console.error("Error fetching classes: ", error);
-            }
+        // DOM References
+        const loginSection = document.getElementById("loginSection");
+        const signupSection = document.getElementById("signupSection");
+        const createdSuccessSection = document.getElementById("createdSuccessSection");
+        const resetSection = document.getElementById("resetSection");
+
+        const modeJoinBtn = document.getElementById("modeJoinBtn");
+        const modeCreateBtn = document.getElementById("modeCreateBtn");
+        const joinClassFields = document.getElementById("joinClassFields");
+        const createClassFields = document.getElementById("createClassFields");
+        const signupHeading = document.getElementById("signupHeading");
+        const signupSubtext = document.getElementById("signupSubtext");
+        const signupBtn = document.getElementById("signupBtn");
+        const joinCodeInput = document.getElementById("joinCodeInput");
+
+        const resetEmailInput = document.getElementById("resetEmail");
+        const sendResetBtn = document.getElementById("sendResetBtn");
+
+        let signupMode = "join"; // "join" | "create"
+        let generatedCodeForCopy = "";
+
+        // Helpers
+        function showBanner(id, message, type = "info") {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.className = `banner show ${type}`;
         }
 
-        loadClasses();
-
-        // UI Toggles
-        document.getElementById('showSignup').addEventListener('click', () => {
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('signupSection').style.display = 'block';
-            document.getElementById('loginMessage').style.display = 'none';
-        });
-
-        // Toggle between existing class dropdown/roles and new class input
-        document.getElementById('toggleCreateClass').addEventListener('change', (e) => {
-            const isCreating = e.target.checked;
-            document.getElementById('existingClassContainer').style.display = isCreating ? 'none' : 'block';
-            document.getElementById('newClassContainer').style.display = isCreating ? 'block' : 'none';
-            // Hide the role dropdown if creating a class, because they will automatically be admin
-            document.getElementById('roleContainer').style.display = isCreating ? 'none' : 'block';
-        });
-
-        document.getElementById('showLogin').addEventListener('click', () => {
-            document.getElementById('signupSection').style.display = 'none';
-            document.getElementById('loginSection').style.display = 'block';
-            document.getElementById('signupMessage').style.display = 'none';
-        });
-
-        // Helper function for messages
-        function showMessage(elementId, text, color) {
-            const el = document.getElementById(elementId);
-            el.innerText = text;
-            el.style.color = color;
-            el.style.display = 'block';
+        function hideBanner(id) {
+            const el = document.getElementById(id);
+            el.className = "banner";
+            el.textContent = "";
         }
 
-        // SIGN UP LOGIC
-        document.getElementById('signupBtn').addEventListener('click', async () => {
-            const name = document.getElementById('signupName').value.trim();
-            const email = document.getElementById('signupEmail').value.trim();
-            const password = document.getElementById('signupPassword').value;
-            const role = document.getElementById('signupRole').value;
-            const isCreatingClass = document.getElementById('toggleCreateClass').checked;
-            const btn = document.getElementById('signupBtn');
-            
-            let targetClass = "";
-            if (isCreatingClass) {
-                targetClass = document.getElementById('newClassName').value.trim();
-            } else {
-                targetClass = document.getElementById('signupClass').value;
-            }
+        function setSignupMode(mode) {
+            signupMode = mode;
+            const isCreate = mode === "create";
 
-            // Validation: Make sure role is selected ONLY if they are joining an existing class
-            if (!name || !email || !password || !targetClass || (!isCreatingClass && !role)) {
-                showMessage('signupMessage', 'Please fill out all fields.', 'red');
+            modeJoinBtn.classList.toggle("active", !isCreate);
+            modeJoinBtn.setAttribute("aria-selected", String(!isCreate));
+            modeCreateBtn.classList.toggle("active", isCreate);
+            modeCreateBtn.setAttribute("aria-selected", String(isCreate));
+
+            joinClassFields.classList.toggle("hidden", isCreate);
+            createClassFields.classList.toggle("hidden", !isCreate);
+
+            signupHeading.textContent = isCreate ? "Create a class" : "Join your class";
+            signupSubtext.textContent = isCreate
+                ? "Set up a fresh ledger as Class Treasurer. A unique Join Code will be generated automatically."
+                : "Enter the Join Code from your Class Treasurer to request access as a Student.";
+            signupBtn.textContent = isCreate ? "Create Class as Treasurer" : "Request Access";
+            hideBanner("signupMessage");
+        }
+
+        // Generate a readable Join Code like ABM12A-7392
+        function buildJoinCode(className) {
+            const prefix = className
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, "")
+                .slice(0, 6) || "TALA";
+            const suffix = String(Math.floor(1000 + Math.random() * 9000));
+            return `${prefix}-${suffix}`;
+        }
+
+        // Prevent overwriting any existing class document by checking getDoc() first
+        async function findAvailableJoinCode(className) {
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const candidate = buildJoinCode(className);
+                const snap = await getDoc(doc(db, "classes", candidate));
+                if (!snap.exists()) return candidate;
+            }
+            throw new Error("Could not generate a unique class code. Please try again.");
+        }
+
+        // View Toggles
+        document.getElementById("showSignup").addEventListener("click", () => {
+            loginSection.classList.add("hidden");
+            resetSection.classList.add("hidden");
+            signupSection.classList.remove("hidden");
+            hideBanner("loginMessage");
+            hideBanner("signupMessage");
+        });
+
+        document.getElementById("showLogin").addEventListener("click", () => {
+            signupSection.classList.add("hidden");
+            resetSection.classList.add("hidden");
+            loginSection.classList.remove("hidden");
+            hideBanner("signupMessage");
+        });
+
+        document.getElementById("showReset").addEventListener("click", () => {
+            const typedEmail = document.getElementById("loginEmail").value.trim();
+            if (typedEmail) resetEmailInput.value = typedEmail;
+
+            loginSection.classList.add("hidden");
+            signupSection.classList.add("hidden");
+            resetSection.classList.remove("hidden");
+            hideBanner("loginMessage");
+            hideBanner("resetMessage");
+        });
+
+        document.getElementById("backToLoginFromReset").addEventListener("click", () => {
+            resetSection.classList.add("hidden");
+            loginSection.classList.remove("hidden");
+            hideBanner("resetMessage");
+        });
+
+        modeJoinBtn.addEventListener("click", () => setSignupMode("join"));
+        modeCreateBtn.addEventListener("click", () => setSignupMode("create"));
+
+        joinCodeInput.addEventListener("input", () => {
+            joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/\s+/g, "");
+        });
+
+        // SIGN UP / CREATE CLASS
+        signupBtn.addEventListener("click", async () => {
+            const name = document.getElementById("signupName").value.trim();
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value;
+
+            if (!name || !email || !password) {
+                showBanner("signupMessage", "Please fill out your full name, email, and password.", "error");
+                return;
+            }
+            if (password.length < 6) {
+                showBanner("signupMessage", "Password must be at least 6 characters.", "error");
                 return;
             }
 
-            btn.disabled = true;
-            showMessage('signupMessage', 'Submitting request...', '#333');
+            signupBtn.disabled = true;
 
             try {
-                // 1. Create the Auth user
-                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-                const user = userCredential.user;
+                if (signupMode === "create") {
+                    const className = document.getElementById("newClassName").value.trim();
+                    const includeInCollections = document.getElementById("includeTreasurerCheckbox").checked;
 
-                if (isCreatingClass) {
-                    // 2a. If creating a class, automatically register it and make them Admin
-                    await setDoc(doc(db, "classes", targetClass), { 
-                        name: targetClass, 
-                        createdBy: user.uid 
+                    if (!className) {
+                        showBanner("signupMessage", "Enter a class or section name.", "error");
+                        signupBtn.disabled = false;
+                        return;
+                    }
+
+                    showBanner("signupMessage", "Generating unique Class Join Code...", "info");
+
+                    // 1. Check Firestore via getDoc() so an existing class can never be overwritten
+                    const classId = await findAvailableJoinCode(className);
+                    const doubleCheck = await getDoc(doc(db, "classes", classId));
+                    if (doubleCheck.exists()) {
+                        showBanner("signupMessage", "That class ID already exists. Please try again.", "error");
+                        signupBtn.disabled = false;
+                        return;
+                    }
+
+                    showBanner("signupMessage", "Creating your class workspace...", "info");
+
+                    // 2. Create Firebase Auth user
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    const user = userCredential.user;
+                    const now = new Date().toISOString();
+
+                    // 3. Create class document with creator automatically assigned as Treasurer
+                    await setDoc(doc(db, "classes", classId), {
+                        name: className,
+                        joinCode: classId,
+                        treasurerUid: user.uid,
+                        treasurerName: name,
+                        auditorUid: null,
+                        auditorName: null,
+                        createdBy: user.uid,
+                        createdAt: now,
+                        updatedAt: now
                     });
-                    
+
+                    // 4. Auto-enroll Treasurer in the Class Roster with their own record
+                    const studentRef = await addDoc(collection(db, `classes/${classId}/students`), {
+                        uid: user.uid,
+                        name: name,
+                        role: "treasurer",
+                        balance_due: 0,
+                        includeInCollections: includeInCollections,
+                        date_added: now
+                    });
+
+                    // 5. Save Treasurer user profile (no admin role)
                     await setDoc(doc(db, "users", user.uid), {
                         name: name,
                         email: email,
-                        role: "admin",       // Automatically assigned!
-                        classId: targetClass,
-                        approved: true       // Auto-approved!
+                        role: "treasurer",
+                        classId: classId,
+                        studentId: studentRef.id,
+                        approved: true,
+                        createdAt: now
                     });
 
-                    showMessage('signupMessage', 'Class created! Redirecting to dashboard...', 'green');
-                    
-                    // Set session variables and log them straight in
-                    sessionStorage.setItem("userRole", "admin");
-                    sessionStorage.setItem("userClass", targetClass);
+                    // 6. Log class creation in the permanent audit trail
+                    await addDoc(collection(db, `classes/${classId}/auditLog`), {
+                        action: "CLASS_CREATED",
+                        actor: name,
+                        target: className,
+                        details: `Class "${className}" created with ${name} as Treasurer`,
+                        date: now
+                    });
+
+                    // Save session values
+                    sessionStorage.setItem("userRole", "treasurer");
+                    sessionStorage.setItem("userClass", classId);
+                    sessionStorage.setItem("userClassName", className);
                     sessionStorage.setItem("userName", name);
-                    setTimeout(() => window.location.href = "dashboard.html", 1500);
+                    sessionStorage.setItem("studentId", studentRef.id);
+
+                    // Show Class Created confirmation card with Join Code
+                    generatedCodeForCopy = classId;
+                    document.getElementById("createdJoinCodeText").textContent = classId;
+                    document.getElementById("createdClassNameText").textContent = className;
+                    signupSection.classList.add("hidden");
+                    createdSuccessSection.classList.remove("hidden");
 
                 } else {
-                    // 2b. Submit pending request to Firestore for an existing class
+                    // JOIN EXISTING CLASS (STUDENT ONLY)
+                    const joinCode = joinCodeInput.value.trim().toUpperCase();
+                    if (!joinCode) {
+                        showBanner("signupMessage", "Enter the Class Join Code from your Treasurer.", "error");
+                        signupBtn.disabled = false;
+                        return;
+                    }
+
+                    showBanner("signupMessage", "Checking Class Join Code...", "info");
+
+                    // Validate class code before creating Auth account
+                    const classSnap = await getDoc(doc(db, "classes", joinCode));
+                    if (!classSnap.exists()) {
+                        showBanner("signupMessage", "Class code not found. Double-check the code with your Treasurer.", "error");
+                        signupBtn.disabled = false;
+                        return;
+                    }
+
+                    const classData = classSnap.data();
+                    showBanner("signupMessage", "Submitting join request...", "info");
+
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    const user = userCredential.user;
+
                     await setDoc(doc(db, "signupRequests", user.uid), {
                         name: name,
                         email: email,
-                        role: role,
-                        requestedClass: targetClass,
+                        role: "student",
+                        requestedClass: joinCode,
+                        className: classData.name || joinCode,
                         status: "pending",
                         submittedAt: new Date().toISOString()
                     });
 
-                    showMessage('signupMessage', 'Request submitted! Returning to login...', 'green');
-                    
-                    // Sign them out immediately so they can't access data
+                    // Sign out immediately until Treasurer approves
                     await signOut(auth);
 
-                    // Send them back to the login screen after a brief pause
-                    setTimeout(() => {
-                        document.getElementById('showLogin').click();
-                        document.getElementById('signupName').value = '';
-                        document.getElementById('signupEmail').value = '';
-                        document.getElementById('signupPassword').value = '';
-                        document.getElementById('signupRole').value = '';
-                        document.getElementById('signupClass').value = '';
-                        document.getElementById('newClassName').value = '';
-                        document.getElementById('toggleCreateClass').checked = false;
-                        document.getElementById('existingClassContainer').style.display = 'block';
-                        document.getElementById('roleContainer').style.display = 'block';
-                        document.getElementById('newClassContainer').style.display = 'none';
-                        showMessage('loginMessage', 'Account created. Waiting for Class Admin approval.', '#f39c12');
-                    }, 2000);
-                }
+                    // Reset signup inputs and return to login view
+                    document.getElementById("signupName").value = "";
+                    document.getElementById("signupEmail").value = "";
+                    document.getElementById("signupPassword").value = "";
+                    joinCodeInput.value = "";
 
+                    signupSection.classList.add("hidden");
+                    loginSection.classList.remove("hidden");
+                    showBanner(
+                        "loginMessage",
+                        `Request sent to ${classData.name || joinCode}! Sign in once your Treasurer approves you.`,
+                        "warning"
+                    );
+                }
             } catch (error) {
-                console.error(error);
-                showMessage('signupMessage', 'Error: ' + error.message, 'red');
+                console.error("Signup error:", error);
+                const msg = error.code === "auth/email-already-in-use"
+                    ? "That email is already registered. Try signing in instead."
+                    : (error.message || "Something went wrong. Please try again.");
+                showBanner("signupMessage", msg, "error");
             } finally {
-                btn.disabled = false;
+                signupBtn.disabled = false;
             }
         });
 
-        // LOGIN LOGIC
-        document.getElementById('loginBtn').addEventListener('click', async () => {
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
-            const btn = document.getElementById('loginBtn');
-            
-            document.getElementById('loginMessage').style.display = 'none';
+        // Copy Join Code & Proceed to Dashboard
+        document.getElementById("copyCreatedCodeBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("copyCreatedCodeBtn");
+            try {
+                await navigator.clipboard.writeText(generatedCodeForCopy);
+                btn.textContent = "Copied to Clipboard!";
+                setTimeout(() => { btn.textContent = "Copy Join Code"; }, 1800);
+            } catch {
+                prompt("Copy your Class Join Code:", generatedCodeForCopy);
+            }
+        });
+
+        document.getElementById("goToDashboardBtn").addEventListener("click", () => {
+            window.location.href = "dashboard.html";
+        });
+
+        // PASSWORD RESET
+        async function handlePasswordReset() {
+            const email = resetEmailInput.value.trim();
+            if (!email) {
+                showBanner("resetMessage", "Please enter your email address.", "error");
+                return;
+            }
+
+            sendResetBtn.disabled = true;
+            showBanner("resetMessage", "Sending reset link...", "info");
+
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showBanner(
+                    "resetMessage",
+                    "If an account exists for that email, a reset link has been sent. Check your inbox and Spam folder.",
+                    "success"
+                );
+            } catch (error) {
+                console.error("Password reset error:", error);
+                if (error.code === "auth/invalid-email") {
+                    showBanner("resetMessage", "Please enter a valid email address.", "error");
+                } else if (error.code === "auth/too-many-requests") {
+                    showBanner("resetMessage", "Too many reset attempts. Wait a few minutes and try again.", "warning");
+                } else {
+                    showBanner("resetMessage", error.message || "Could not send reset email.", "error");
+                }
+            } finally {
+                sendResetBtn.disabled = false;
+            }
+        }
+
+        sendResetBtn.addEventListener("click", handlePasswordReset);
+        resetEmailInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handlePasswordReset();
+        });
+
+        // SIGN IN
+        async function handleLogin() {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+            const btn = document.getElementById("loginBtn");
+
+            if (!email || !password) {
+                showBanner("loginMessage", "Enter both email and password.", "error");
+                return;
+            }
+
+            hideBanner("loginMessage");
             btn.disabled = true;
 
             try {
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
-
-                // First, check if they are in the approved 'users' collection
                 const userDoc = await getDoc(doc(db, "users", user.uid));
-                
+
                 if (userDoc.exists()) {
                     const userData = userDoc.data();
-                    
                     if (userData.approved) {
+                        const classSnap = await getDoc(doc(db, "classes", userData.classId));
+                        if (!classSnap.exists()) {
+                            showBanner("loginMessage", "This class has been deleted by its Treasurer.", "error");
+                            await signOut(auth);
+                            return;
+                        }
+
                         sessionStorage.setItem("userRole", userData.role);
                         sessionStorage.setItem("userClass", userData.classId);
+                        sessionStorage.setItem("userClassName", classSnap.data().name || userData.classId);
                         sessionStorage.setItem("studentId", userData.studentId || "");
                         sessionStorage.setItem("userName", userData.name);
-                        
-                        window.location.href = "dashboard.html"; 
+
+                        window.location.href = "dashboard.html";
                     } else {
-                        showMessage('loginMessage', 'Your account is currently disabled or pending.', 'red');
+                        showBanner("loginMessage", "Your account is currently disabled or pending approval.", "warning");
                         await signOut(auth);
                     }
                 } else {
-                    // If not in 'users', check if they have a pending request
                     const requestDoc = await getDoc(doc(db, "signupRequests", user.uid));
-                    
                     if (requestDoc.exists()) {
-                        const requestData = requestDoc.data();
-                        if (requestData.status === "pending") {
-                            showMessage('loginMessage', 'Your account is still waiting for Admin approval.', '#f39c12');
+                        const req = requestDoc.data();
+                        if (req.status === "pending") {
+                            showBanner("loginMessage", "Waiting for your Class Treasurer to approve your join request.", "warning");
                         } else {
-                            showMessage('loginMessage', `Request status: ${requestData.status}`, 'red');
+                            showBanner("loginMessage", `Your join request was ${req.status}.`, "error");
                         }
                     } else {
-                        showMessage('loginMessage', 'User profile not found. Please sign up first.', 'red');
+                        showBanner("loginMessage", "Account profile not found. Please sign up first.", "error");
                     }
-                    
                     await signOut(auth);
                 }
             } catch (error) {
-                console.error(error);
-                showMessage('loginMessage', 'Invalid email or password.', 'red');
+                console.error("Login error:", error);
+                showBanner("loginMessage", "Invalid email or password.", "error");
             } finally {
                 btn.disabled = false;
             }
+        }
+
+        document.getElementById("loginBtn").addEventListener("click", handleLogin);
+        document.getElementById("loginPassword").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleLogin();
         });
     </script>
 </body>

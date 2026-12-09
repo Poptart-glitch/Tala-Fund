@@ -4,24 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Tala Fund — Welcome</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23263e8c'/%3E%3Cstop offset='100%25' stop-color='%23101d4f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 10 Q32 32 54 32 Q32 32 32 54 Q32 32 10 32 Q32 32 32 10 Z' fill='%23ffd24c'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #176b4d;
-            --primary-dark: #0e5139;
-            --primary-mid: #25845f;
-            --green: #39a96b;
-            --bg: #f3faf6;
+            --primary: #1a2867;
+            --primary-dark: #0f1947;
+            --primary-mid: #28429e;
+            --gold: #f4be2a;
+            --gold-deep: #b88208;
+            --gold-soft: #fff7dc;
+            --bg: #f7f4eb;
             --surface: #ffffff;
-            --mint: #f1fbf5;
-            --soft-green: #e7f6ee;
-            --text: #183229;
-            --muted: #6c8279;
-            --line: #dcebe2;
-            --danger: #d65454;
-            --warning: #b87616;
+            --soft-blue: #edf1fa;
+            --pale-blue: #f5f7fc;
+            --text: #151e3f;
+            --muted: #5d6887;
+            --line: #d6def0;
+            --danger: #d64545;
+            --warning: #b5730a;
+            --success: #1f7a53;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -36,20 +40,20 @@
             font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
             color: var(--text);
             background:
-                radial-gradient(circle at 12% 8%, rgba(57, 169, 107, 0.16), transparent 22rem),
-                radial-gradient(circle at 90% 92%, rgba(23, 107, 77, 0.11), transparent 24rem),
+                radial-gradient(circle at 12% 10%, rgba(244, 190, 42, 0.22), transparent 22rem),
+                radial-gradient(circle at 88% 90%, rgba(26, 40, 103, 0.14), transparent 24rem),
+                radial-gradient(circle at 85% 12%, rgba(58, 114, 214, 0.10), transparent 18rem),
                 var(--bg);
         }
 
         body::before, body::after {
             content: '✦';
             position: fixed;
-            color: rgba(57, 169, 107, 0.16);
             pointer-events: none;
-            font-size: 28px;
+            font-size: 30px;
         }
-        body::before { top: 8%; left: 7%; }
-        body::after { right: 8%; bottom: 8%; }
+        body::before { top: 8%; left: 7%; color: rgba(244, 190, 42, 0.42); }
+        body::after { right: 8%; bottom: 8%; color: rgba(26, 40, 103, 0.18); }
 
         .hidden { display: none !important; }
 
@@ -59,9 +63,9 @@
             max-width: 420px;
             padding: 32px 28px;
             border-radius: 24px;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid var(--line);
-            box-shadow: 0 22px 55px rgba(23, 107, 77, 0.12);
+            box-shadow: 0 22px 55px rgba(15, 25, 71, 0.13);
             backdrop-filter: blur(12px);
             overflow: hidden;
             animation: cardIn 0.25s ease;
@@ -77,8 +81,8 @@
             position: absolute;
             top: 18px;
             right: 20px;
-            color: #b7e9ca;
-            font-size: 18px;
+            color: var(--gold);
+            font-size: 19px;
         }
 
         .brand {
@@ -94,10 +98,11 @@
             border-radius: 14px;
             display: grid;
             place-items: center;
-            color: #fff;
-            font-size: 20px;
-            background: linear-gradient(145deg, #45b978, var(--primary));
-            box-shadow: 0 10px 22px rgba(23, 107, 77, 0.22);
+            color: #ffd55a;
+            font-size: 21px;
+            background: linear-gradient(145deg, var(--primary-mid), var(--primary-dark));
+            box-shadow: 0 10px 22px rgba(26, 40, 103, 0.26);
+            border: 1px solid rgba(255, 213, 90, 0.35);
             flex-shrink: 0;
         }
 
@@ -105,6 +110,7 @@
             margin: 0;
             font: 800 20px/1 'Manrope', sans-serif;
             letter-spacing: -0.04em;
+            color: var(--primary-dark);
         }
 
         .brand-sub {
@@ -117,12 +123,12 @@
             margin: 0 0 6px;
             font: 800 24px/1.2 'Manrope', sans-serif;
             letter-spacing: -0.04em;
-            color: var(--text);
+            color: var(--primary-dark);
         }
 
         h2::after {
             content: '✦';
-            color: var(--green);
+            color: var(--gold);
             font-size: 0.65em;
             margin-left: 6px;
         }
@@ -142,7 +148,7 @@
             padding: 4px;
             margin-bottom: 18px;
             border-radius: 14px;
-            background: var(--soft-green);
+            background: var(--soft-blue);
             border: 1px solid var(--line);
         }
 
@@ -160,7 +166,7 @@
         .seg-btn.active {
             background: var(--surface);
             color: var(--primary-dark);
-            box-shadow: 0 4px 12px rgba(23, 107, 77, 0.10);
+            box-shadow: 0 4px 12px rgba(26, 40, 103, 0.12);
         }
 
         .field { margin-bottom: 12px; }
@@ -199,8 +205,8 @@
             min-height: 46px;
             padding: 12px 14px;
             border-radius: 12px;
-            border: 1px solid var(--line);
-            background: #fbfefc;
+            border: 1.5px solid var(--line);
+            background: #fbfcff;
             color: var(--text);
             font: 500 14.5px/1.2 'DM Sans', sans-serif;
             transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
@@ -208,9 +214,9 @@
 
         .field input:focus {
             outline: none;
-            border-color: #44b77a;
+            border-color: var(--primary-mid);
             background: #fff;
-            box-shadow: 0 0 0 4px rgba(57, 169, 107, 0.11);
+            box-shadow: 0 0 0 4px rgba(40, 66, 158, 0.12);
         }
 
         .code-input {
@@ -219,6 +225,7 @@
             letter-spacing: 0.10em;
             text-transform: uppercase;
             text-align: center;
+            color: var(--primary-dark) !important;
         }
 
         .field-hint {
@@ -235,13 +242,14 @@
             padding: 12px 13px;
             margin: 10px 0 12px;
             border-radius: 13px;
-            background: var(--mint);
+            background: var(--pale-blue);
             border: 1px solid var(--line);
             cursor: pointer;
         }
 
         .check-card.consent-card {
-            background: #fafdfb;
+            background: #fcfaf2;
+            border-color: #eadfb9;
             margin-top: 12px;
             margin-bottom: 14px;
         }
@@ -293,15 +301,18 @@
             margin-top: 6px;
             border: none;
             border-radius: 13px;
-            background: linear-gradient(135deg, #2f9e65, var(--primary));
+            background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
             color: #fff;
             font: 700 14.5px/1 'DM Sans', sans-serif;
             cursor: pointer;
-            box-shadow: 0 10px 20px rgba(23, 107, 77, 0.18);
-            transition: transform 0.15s ease, opacity 0.15s;
+            box-shadow: 0 10px 20px rgba(26, 40, 103, 0.22);
+            transition: transform 0.15s ease, opacity 0.15s, box-shadow 0.15s;
         }
 
-        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(26, 40, 103, 0.28);
+        }
         .btn-primary:disabled { opacity: 0.65; cursor: wait; transform: none; }
 
         .btn-secondary {
@@ -309,16 +320,19 @@
             min-height: 46px;
             padding: 12px 16px;
             margin-top: 10px;
-            border: 1px solid var(--line);
+            border: 1.5px solid var(--line);
             border-radius: 13px;
-            background: var(--mint);
+            background: var(--soft-blue);
             color: var(--primary-dark);
             font: 700 14px/1 'DM Sans', sans-serif;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: background 0.15s, border-color 0.15s;
         }
 
-        .btn-secondary:hover { background: var(--soft-green); }
+        .btn-secondary:hover {
+            background: #e3eaf8;
+            border-color: #becbe8;
+        }
 
         .banner {
             display: none;
@@ -333,9 +347,9 @@
 
         .banner.show { display: block; }
         .banner.error { background: #fdf1f1; border: 1px solid #f5d0d0; color: var(--danger); }
-        .banner.warning { background: #fff8eb; border: 1px solid #f4dfb4; color: var(--warning); }
-        .banner.success { background: #eaf7f0; border: 1px solid #cbe8d7; color: var(--primary-dark); }
-        .banner.info { background: #f2f8f5; border: 1px solid var(--line); color: var(--text); }
+        .banner.warning { background: var(--gold-soft); border: 1px solid #f2d98c; color: var(--warning); }
+        .banner.success { background: #eaf7f0; border: 1px solid #c5e6d4; color: var(--success); }
+        .banner.info { background: var(--soft-blue); border: 1px solid var(--line); color: var(--primary-dark); }
 
         .toggle-text {
             text-align: center;
@@ -379,10 +393,11 @@
             margin: 18px 0;
             padding: 18px 16px;
             border-radius: 16px;
-            background: linear-gradient(135deg, #135d42, #0d4531);
+            background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+            border: 1px solid rgba(255, 213, 90, 0.35);
             color: #fff;
             text-align: center;
-            box-shadow: 0 14px 28px rgba(14, 81, 57, 0.22);
+            box-shadow: 0 14px 28px rgba(15, 25, 71, 0.25);
         }
 
         .code-display-box small {
@@ -390,7 +405,8 @@
             font-size: 11px;
             letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: #bae5ce;
+            color: #ffd866;
+            font-weight: 700;
             margin-bottom: 8px;
         }
 
@@ -405,7 +421,7 @@
             display: block;
             margin-top: 8px;
             font-size: 12.5px;
-            color: #cdebd9;
+            color: #d6e0fa;
         }
 
         /* ===== PRIVACY, ETHICS & TERMS MODAL ===== */
@@ -414,7 +430,7 @@
             position: fixed;
             inset: 0;
             z-index: 100;
-            background: rgba(13, 39, 29, 0.52);
+            background: rgba(12, 20, 56, 0.56);
             backdrop-filter: blur(6px);
             align-items: center;
             justify-content: center;
@@ -432,7 +448,7 @@
             background: #fff;
             border-radius: 22px;
             border: 1px solid var(--line);
-            box-shadow: 0 24px 60px rgba(10, 48, 34, 0.26);
+            box-shadow: 0 24px 60px rgba(15, 25, 71, 0.28);
             overflow: hidden;
             animation: modalPop 0.2s ease;
         }
@@ -445,7 +461,7 @@
         .legal-header {
             padding: 18px 20px 14px;
             border-bottom: 1px solid var(--line);
-            background: #fafdfb;
+            background: var(--pale-blue);
         }
 
         .legal-header-top {
@@ -459,7 +475,7 @@
         .legal-header h3 {
             margin: 0;
             font: 800 18px/1.2 'Manrope', sans-serif;
-            color: var(--text);
+            color: var(--primary-dark);
         }
 
         .modal-close {
@@ -467,7 +483,7 @@
             height: 32px;
             border: none;
             border-radius: 10px;
-            background: var(--soft-green);
+            background: var(--soft-blue);
             color: var(--primary-dark);
             font-size: 18px;
             font-weight: 700;
@@ -486,20 +502,20 @@
         .legal-body h4 {
             margin: 14px 0 5px;
             font: 800 14px/1.3 'Manrope', sans-serif;
-            color: var(--primary-dark);
+            color: var(--primary);
         }
 
         .legal-body h4:first-child { margin-top: 0; }
 
         .legal-body p {
             margin: 0 0 10px;
-            color: #364e45;
+            color: #364163;
         }
 
         .legal-body ul {
             margin: 0 0 12px;
             padding-left: 18px;
-            color: #364e45;
+            color: #364163;
         }
 
         .legal-body li { margin-bottom: 5px; }
@@ -509,8 +525,9 @@
             padding: 4px 10px;
             margin-bottom: 10px;
             border-radius: 999px;
-            background: var(--soft-green);
-            color: var(--primary-dark);
+            background: var(--gold-soft);
+            border: 1px solid #f0d787;
+            color: var(--gold-deep);
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.04em;
@@ -520,7 +537,7 @@
         .legal-footer-bar {
             padding: 14px 20px;
             border-top: 1px solid var(--line);
-            background: #fafdfb;
+            background: var(--pale-blue);
             display: flex;
             gap: 10px;
         }
@@ -893,7 +910,6 @@
             closeLegalModal();
         });
 
-        // Open Legal Modal from Sign In (passive info) or Sign Up (with Agree button)
         document.getElementById("openPrivacyFromLogin").addEventListener("click", () => openLegalModal("privacy", false));
         document.getElementById("openTermsFromLogin").addEventListener("click", () => openLegalModal("terms", false));
 
@@ -1023,7 +1039,6 @@
 
                     showBanner("signupMessage", "Generating unique Class Join Code...", "info");
 
-                    // 1. Check Firestore via getDoc() so an existing class can never be overwritten
                     const classId = await findAvailableJoinCode(className);
                     const doubleCheck = await getDoc(doc(db, "classes", classId));
                     if (doubleCheck.exists()) {
@@ -1034,12 +1049,10 @@
 
                     showBanner("signupMessage", "Creating your class workspace...", "info");
 
-                    // 2. Create Firebase Auth user
                     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                     const user = userCredential.user;
                     const now = new Date().toISOString();
 
-                    // 3. Create class document with creator automatically assigned as Treasurer
                     await setDoc(doc(db, "classes", classId), {
                         name: className,
                         joinCode: classId,
@@ -1052,7 +1065,6 @@
                         updatedAt: now
                     });
 
-                    // 4. Auto-enroll Treasurer in the Class Roster with their own record
                     const studentRef = await addDoc(collection(db, `classes/${classId}/students`), {
                         uid: user.uid,
                         name: name,
@@ -1062,7 +1074,6 @@
                         date_added: now
                     });
 
-                    // 5. Save Treasurer user profile with timestamped consent record
                     await setDoc(doc(db, "users", user.uid), {
                         name: name,
                         email: email,
@@ -1076,7 +1087,6 @@
                         createdAt: now
                     });
 
-                    // 6. Log class creation in the permanent audit trail
                     await addDoc(collection(db, `classes/${classId}/auditLog`), {
                         action: "CLASS_CREATED",
                         actor: name,
@@ -1085,14 +1095,12 @@
                         date: now
                     });
 
-                    // Save session values
                     sessionStorage.setItem("userRole", "treasurer");
                     sessionStorage.setItem("userClass", classId);
                     sessionStorage.setItem("userClassName", className);
                     sessionStorage.setItem("userName", name);
                     sessionStorage.setItem("studentId", studentRef.id);
 
-                    // Show Class Created confirmation card with Join Code
                     generatedCodeForCopy = classId;
                     document.getElementById("createdJoinCodeText").textContent = classId;
                     document.getElementById("createdClassNameText").textContent = className;
@@ -1100,7 +1108,6 @@
                     createdSuccessSection.classList.remove("hidden");
 
                 } else {
-                    // JOIN EXISTING CLASS (STUDENT ONLY)
                     const joinCode = joinCodeInput.value.trim().toUpperCase();
                     if (!joinCode) {
                         showBanner("signupMessage", "Enter the Class Join Code from your Treasurer.", "error");
@@ -1110,7 +1117,6 @@
 
                     showBanner("signupMessage", "Checking Class Join Code...", "info");
 
-                    // Validate class code before creating Auth account
                     const classSnap = await getDoc(doc(db, "classes", joinCode));
                     if (!classSnap.exists()) {
                         showBanner("signupMessage", "Class code not found. Double-check the code with your Treasurer.", "error");
@@ -1138,10 +1144,8 @@
                         submittedAt: now
                     });
 
-                    // Sign out immediately until Treasurer approves
                     await signOut(auth);
 
-                    // Reset signup inputs and return to login view
                     document.getElementById("signupName").value = "";
                     document.getElementById("signupEmail").value = "";
                     document.getElementById("signupPassword").value = "";
